@@ -1,0 +1,14 @@
+{
+	"Targets": [
+		{
+			"Name": "D_M_J",
+			"Path": "..\\Source\\D_M_J.Target.cs",
+			"Type": "Game"
+		},
+		{
+			"Name": "D_M_JEditor",
+			"Path": "..\\Source\\D_M_JEditor.Target.cs",
+			"Type": "Editor"
+		}
+	]
+}
