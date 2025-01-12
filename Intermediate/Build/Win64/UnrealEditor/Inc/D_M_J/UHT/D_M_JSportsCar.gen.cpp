@@ -83,14 +83,14 @@ AD_M_JSportsCar::~AD_M_JSportsCar() {}
 // End Class AD_M_JSportsCar
 
 // Begin Registration
-struct Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics
+struct Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics
 {
 	static constexpr FClassRegisterCompiledInInfo ClassInfo[] = {
 		{ Z_Construct_UClass_AD_M_JSportsCar, AD_M_JSportsCar::StaticClass, TEXT("AD_M_JSportsCar"), &Z_Registration_Info_UClass_AD_M_JSportsCar, CONSTRUCT_RELOAD_VERSION_INFO(FClassReloadVersionInfo, sizeof(AD_M_JSportsCar), 2730090599U) },
 	};
 };
-static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JSportsCar_h_711480657(TEXT("/Script/D_M_J"),
-	Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics::ClassInfo),
+static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JSportsCar_h_711480657(TEXT("/Script/D_M_J"),
+	Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JSportsCar_h_Statics::ClassInfo),
 	nullptr, 0,
 	nullptr, 0);
 // End Registration

@@ -1,12 +1,12 @@
 {
     "Version": "1.2",
     "Data": {
-        "Source": "c:\\unreal\\d_m_j\\source\\d_m_j\\d_m_jui.cpp",
+        "Source": "c:\\unrealprojects\\d_m_j\\source\\d_m_j\\d_m_jui.cpp",
         "ProvidedModule": "",
-        "PCH": "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\x64\\d_m_jeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.cpp20.h.pch",
+        "PCH": "c:\\unrealprojects\\d_m_j\\intermediate\\build\\win64\\x64\\d_m_jeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.cpp20.h.pch",
         "Includes": [
-            "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\d_m_j\\definitions.d_m_j.h",
-            "c:\\unreal\\d_m_j\\source\\d_m_j\\d_m_jui.h",
+            "c:\\unrealprojects\\d_m_j\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\d_m_j\\definitions.d_m_j.h",
+            "c:\\unrealprojects\\d_m_j\\source\\d_m_j\\d_m_jui.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\source\\runtime\\umg\\public\\blueprint\\userwidget.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\source\\runtime\\umg\\public\\blueprint\\widgetchild.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\umg\\uht\\widgetchild.generated.h",
@@ -39,7 +39,7 @@
             "c:\\program files\\epic games\\ue_5.5\\engine\\source\\runtime\\umg\\public\\animation\\widgetanimationevents.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\umg\\uht\\widgetanimationevents.generated.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\umg\\uht\\userwidget.generated.h",
-            "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jui.generated.h"
+            "c:\\unrealprojects\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jui.generated.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []
