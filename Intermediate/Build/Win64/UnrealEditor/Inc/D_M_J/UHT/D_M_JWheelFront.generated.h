@@ -14,7 +14,7 @@ PRAGMA_DISABLE_DEPRECATION_WARNINGS
 #endif
 #define D_M_J_D_M_JWheelFront_generated_h
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_INCLASS_NO_PURE_DECLS \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_INCLASS_NO_PURE_DECLS \
 private: \
 	static void StaticRegisterNativesUD_M_JWheelFront(); \
 	friend struct Z_Construct_UClass_UD_M_JWheelFront_Statics; \
@@ -23,7 +23,7 @@ public: \
 	DECLARE_SERIALIZER(UD_M_JWheelFront)
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_ENHANCED_CONSTRUCTORS \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_ENHANCED_CONSTRUCTORS \
 private: \
 	/** Private move- and copy-constructors, should never be used */ \
 	UD_M_JWheelFront(UD_M_JWheelFront&&); \
@@ -35,12 +35,12 @@ public: \
 	NO_API virtual ~UD_M_JWheelFront();
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_12_PROLOG
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_GENERATED_BODY \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_12_PROLOG
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_INCLASS_NO_PURE_DECLS \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_ENHANCED_CONSTRUCTORS \
+	FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_INCLASS_NO_PURE_DECLS \
+	FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h_15_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 
@@ -48,7 +48,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 template<> D_M_J_API UClass* StaticClass<class UD_M_JWheelFront>();
 
 #undef CURRENT_FILE_ID
-#define CURRENT_FILE_ID FID_Unreal_D_M_J_Source_D_M_J_D_M_JWheelFront_h
+#define CURRENT_FILE_ID FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JWheelFront_h
 
 
 PRAGMA_ENABLE_DEPRECATION_WARNINGS

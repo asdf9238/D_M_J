@@ -82,14 +82,14 @@ UD_M_JOffroadWheelFront::~UD_M_JOffroadWheelFront() {}
 // End Class UD_M_JOffroadWheelFront
 
 // Begin Registration
-struct Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics
+struct Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics
 {
 	static constexpr FClassRegisterCompiledInInfo ClassInfo[] = {
 		{ Z_Construct_UClass_UD_M_JOffroadWheelFront, UD_M_JOffroadWheelFront::StaticClass, TEXT("UD_M_JOffroadWheelFront"), &Z_Registration_Info_UClass_UD_M_JOffroadWheelFront, CONSTRUCT_RELOAD_VERSION_INFO(FClassReloadVersionInfo, sizeof(UD_M_JOffroadWheelFront), 3658385206U) },
 	};
 };
-static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_588916605(TEXT("/Script/D_M_J"),
-	Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics::ClassInfo),
+static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_588916605(TEXT("/Script/D_M_J"),
+	Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JOffroadWheelFront_h_Statics::ClassInfo),
 	nullptr, 0,
 	nullptr, 0);
 // End Registration

@@ -14,7 +14,7 @@ PRAGMA_DISABLE_DEPRECATION_WARNINGS
 #endif
 #define D_M_J_D_M_JPlayerController_generated_h
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_INCLASS_NO_PURE_DECLS \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_INCLASS_NO_PURE_DECLS \
 private: \
 	static void StaticRegisterNativesAD_M_JPlayerController(); \
 	friend struct Z_Construct_UClass_AD_M_JPlayerController_Statics; \
@@ -23,7 +23,7 @@ public: \
 	DECLARE_SERIALIZER(AD_M_JPlayerController)
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_ENHANCED_CONSTRUCTORS \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_ENHANCED_CONSTRUCTORS \
 	/** Standard constructor, called after all reflected properties have been initialized */ \
 	NO_API AD_M_JPlayerController(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get()); \
 private: \
@@ -37,12 +37,12 @@ public: \
 	NO_API virtual ~AD_M_JPlayerController();
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_17_PROLOG
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_GENERATED_BODY \
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_17_PROLOG
+#define FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_INCLASS_NO_PURE_DECLS \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_ENHANCED_CONSTRUCTORS \
+	FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_INCLASS_NO_PURE_DECLS \
+	FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h_20_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 
@@ -50,7 +50,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 template<> D_M_J_API UClass* StaticClass<class AD_M_JPlayerController>();
 
 #undef CURRENT_FILE_ID
-#define CURRENT_FILE_ID FID_Unreal_D_M_J_Source_D_M_J_D_M_JPlayerController_h
+#define CURRENT_FILE_ID FID_UnrealProjects_D_M_J_Source_D_M_J_D_M_JPlayerController_h
 
 
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
