@@ -84,5 +84,5 @@
 /DPROJECT_COPYRIGHT_STRING="Fill out your copyright notice in the Description page of Project Settings."
 /DPROJECT_PRODUCT_NAME="Vehicle Game Template"
 /DPROJECT_PRODUCT_IDENTIFIER=D_M_J
-/fo "C:\Unreal\D_M_J\Intermediate\Build\Win64\x64\UnrealEditor\Development\D_M_J\Default.rc2.res"
+/fo "C:\Unreal\D_M_J_Project\D_M_J\Intermediate\Build\Win64\x64\UnrealEditor\Development\D_M_J\Default.rc2.res"
 "..\Build\Windows\Resources\Default.rc2"

@@ -163,14 +163,14 @@ AD_M_JOffroadCar::~AD_M_JOffroadCar() {}
 // End Class AD_M_JOffroadCar
 
 // Begin Registration
-struct Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics
+struct Z_CompiledInDeferFile_FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics
 {
 	static constexpr FClassRegisterCompiledInInfo ClassInfo[] = {
 		{ Z_Construct_UClass_AD_M_JOffroadCar, AD_M_JOffroadCar::StaticClass, TEXT("AD_M_JOffroadCar"), &Z_Registration_Info_UClass_AD_M_JOffroadCar, CONSTRUCT_RELOAD_VERSION_INFO(FClassReloadVersionInfo, sizeof(AD_M_JOffroadCar), 4038947616U) },
 	};
 };
-static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_3685886553(TEXT("/Script/D_M_J"),
-	Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_Unreal_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics::ClassInfo),
+static FRegisterCompiledInInfo Z_CompiledInDeferFile_FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_3685886553(TEXT("/Script/D_M_J"),
+	Z_CompiledInDeferFile_FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics::ClassInfo, UE_ARRAY_COUNT(Z_CompiledInDeferFile_FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JOffroadCar_h_Statics::ClassInfo),
 	nullptr, 0,
 	nullptr, 0);
 // End Registration

@@ -14,7 +14,7 @@ PRAGMA_DISABLE_DEPRECATION_WARNINGS
 #endif
 #define D_M_J_D_M_JGameMode_generated_h
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_INCLASS_NO_PURE_DECLS \
+#define FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_INCLASS_NO_PURE_DECLS \
 private: \
 	static void StaticRegisterNativesAD_M_JGameMode(); \
 	friend struct Z_Construct_UClass_AD_M_JGameMode_Statics; \
@@ -23,7 +23,7 @@ public: \
 	DECLARE_SERIALIZER(AD_M_JGameMode)
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_ENHANCED_CONSTRUCTORS \
+#define FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_ENHANCED_CONSTRUCTORS \
 private: \
 	/** Private move- and copy-constructors, should never be used */ \
 	AD_M_JGameMode(AD_M_JGameMode&&); \
@@ -35,12 +35,12 @@ public: \
 	D_M_J_API virtual ~AD_M_JGameMode();
 
 
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_9_PROLOG
-#define FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_GENERATED_BODY \
+#define FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_9_PROLOG
+#define FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_INCLASS_NO_PURE_DECLS \
-	FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_ENHANCED_CONSTRUCTORS \
+	FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_INCLASS_NO_PURE_DECLS \
+	FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h_12_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 
@@ -48,7 +48,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 template<> D_M_J_API UClass* StaticClass<class AD_M_JGameMode>();
 
 #undef CURRENT_FILE_ID
-#define CURRENT_FILE_ID FID_Unreal_D_M_J_Source_D_M_J_D_M_JGameMode_h
+#define CURRENT_FILE_ID FID_Unreal_D_M_J_Project_D_M_J_Source_D_M_J_D_M_JGameMode_h
 
 
 PRAGMA_ENABLE_DEPRECATION_WARNINGS

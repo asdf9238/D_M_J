@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("D_M_JModuleRules")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Development")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c6af6dc3cd0eaba074566a380514869af1bbbe64")]
 [assembly: System.Reflection.AssemblyProductAttribute("D_M_JModuleRules")]
 [assembly: System.Reflection.AssemblyTitleAttribute("D_M_JModuleRules")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

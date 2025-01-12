@@ -1,19 +1,19 @@
 {
     "Version": "1.2",
     "Data": {
-        "Source": "c:\\unreal\\d_m_j\\source\\d_m_j\\d_m_jgamemode.cpp",
+        "Source": "c:\\unreal\\d_m_j_project\\d_m_j\\source\\d_m_j\\d_m_jgamemode.cpp",
         "ProvidedModule": "",
-        "PCH": "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\x64\\d_m_jeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.cpp20.h.pch",
+        "PCH": "c:\\unreal\\d_m_j_project\\d_m_j\\intermediate\\build\\win64\\x64\\d_m_jeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.cpp20.h.pch",
         "Includes": [
-            "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\d_m_j\\definitions.d_m_j.h",
-            "c:\\unreal\\d_m_j\\source\\d_m_j\\d_m_jgamemode.h",
+            "c:\\unreal\\d_m_j_project\\d_m_j\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\d_m_j\\definitions.d_m_j.h",
+            "c:\\unreal\\d_m_j_project\\d_m_j\\source\\d_m_j\\d_m_jgamemode.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\source\\runtime\\engine\\classes\\gameframework\\gamemodebase.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\source\\runtime\\engine\\classes\\engine\\serverstatreplicator.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\engine\\uht\\serverstatreplicator.generated.h",
             "c:\\program files\\epic games\\ue_5.5\\engine\\intermediate\\build\\win64\\unrealeditor\\inc\\engine\\uht\\gamemodebase.generated.h",
-            "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jgamemode.generated.h",
-            "c:\\unreal\\d_m_j\\source\\d_m_j\\d_m_jplayercontroller.h",
-            "c:\\unreal\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jplayercontroller.generated.h"
+            "c:\\unreal\\d_m_j_project\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jgamemode.generated.h",
+            "c:\\unreal\\d_m_j_project\\d_m_j\\source\\d_m_j\\d_m_jplayercontroller.h",
+            "c:\\unreal\\d_m_j_project\\d_m_j\\intermediate\\build\\win64\\unrealeditor\\inc\\d_m_j\\uht\\d_m_jplayercontroller.generated.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

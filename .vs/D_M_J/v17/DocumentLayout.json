@@ -1,12 +1,71 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Unreal\\D_M_J\\",
-  "Documents": [],
+  "WorkspaceRootPath": "C:\\Unreal\\D_M_J_Project\\D_M_J\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|solutionrelative:Source\\D_M_J\\D_M_JSportsCar.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JPawn.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|solutionrelative:Source\\D_M_J\\D_M_JPawn.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{FE801DF5-296C-3762-B0A2-CCEB421A9B4E}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|solutionrelative:Source\\D_M_J\\D_M_JSportsCar.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "D_M_JSportsCar.cpp",
+              "DocumentMoniker": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.cpp",
+              "RelativeDocumentMoniker": "Source\\D_M_J\\D_M_JSportsCar.cpp",
+              "ToolTip": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.cpp",
+              "RelativeToolTip": "Source\\D_M_J\\D_M_JSportsCar.cpp",
+              "ViewState": "AgIAADYAAAAAAAAAAAAAAAAAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-01-11T11:27:08.451Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "D_M_JSportsCar.h",
+              "DocumentMoniker": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.h",
+              "RelativeDocumentMoniker": "Source\\D_M_J\\D_M_JSportsCar.h",
+              "ToolTip": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JSportsCar.h",
+              "RelativeToolTip": "Source\\D_M_J\\D_M_JSportsCar.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-01-11T11:22:13.575Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "D_M_JPawn.cpp",
+              "DocumentMoniker": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JPawn.cpp",
+              "RelativeDocumentMoniker": "Source\\D_M_J\\D_M_JPawn.cpp",
+              "ToolTip": "C:\\Unreal\\D_M_J_Project\\D_M_J\\Source\\D_M_J\\D_M_JPawn.cpp",
+              "RelativeToolTip": "Source\\D_M_J\\D_M_JPawn.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-01-11T10:54:01.254Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }
