@@ -1,0 +1,14 @@
+{
+	"Targets": [
+		{
+			"Name": "SR_Maps",
+			"Path": "..\\Source\\SR_Maps.Target.cs",
+			"Type": "Game"
+		},
+		{
+			"Name": "SR_MapsEditor",
+			"Path": "..\\Source\\SR_MapsEditor.Target.cs",
+			"Type": "Editor"
+		}
+	]
+}
