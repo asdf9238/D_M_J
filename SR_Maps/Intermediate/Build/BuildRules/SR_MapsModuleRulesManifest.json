@@ -1,8 +1,0 @@
-{
-	"SourceFiles": [
-		"D:\\Project_UnrealEngine\\SR_Maps\\Source\\SR_Maps\\SR_Maps.Build.cs",
-		"D:\\Project_UnrealEngine\\SR_Maps\\Source\\SR_Maps.Target.cs",
-		"D:\\Project_UnrealEngine\\SR_Maps\\Source\\SR_MapsEditor.Target.cs"
-	],
-	"EngineVersion": "5.5.1"
-}
