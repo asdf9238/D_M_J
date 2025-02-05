@@ -1,110 +1,78 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Pawn.h"
-#include "Components/WidgetComponent.h" // UI 컴포넌트 추가
-#include "ReloadWidget.h" // 우리가 만든 UI 클래스 추가
+#include "GameFramework/Actor.h"
 #include "JYP_Turret.generated.h"
 
 UCLASS()
-class D_M_J_API AJYP_Turret : public APawn
+class D_M_J_API AJYP_Turret : public AActor
 {
-	GENERATED_BODY()
+    GENERATED_BODY()
 
 public:
-	// Sets default values for this pawn's properties
-	AJYP_Turret();
+    // 생성자
+    AJYP_Turret();
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
+    // 게임 시작 시 호출
+    virtual void BeginPlay() override;
 
 public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+    // 매 프레임 호출
+    virtual void Tick(float DeltaTime) override;
 
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+    /** ===================== 터렛 컴포넌트 ===================== */
 
-	/** Components */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	UStaticMeshComponent* BaseMesh;
+    // 터렛 본체
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    UStaticMeshComponent* BaseMesh;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	USceneComponent* BarrelPivot;
+    // 포신 회전 중심
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    USceneComponent* BarrelPivot;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	UStaticMeshComponent* BarrelMesh;
+    // 포신
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    UStaticMeshComponent* BarrelMesh;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	USceneComponent* MuzzleLocation;
+    // 총알 발사 위치
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    USceneComponent* MuzzleLocation;
 
-	/** UI 위젯 컴포넌트 */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
-	UWidgetComponent* ReloadWidget;
+    /** ===================== 블루프린트에서 호출할 함수 ===================== */
 
-	/** UI 업데이트 함수 */
-	void UpdateReloadUI();
+    // 터렛 회전 (차량에서 호출)
+    UFUNCTION(BlueprintCallable, Category = "Turret Control")
+    void RotateTurret(float YawValue, float PitchValue);
 
-	/** 터렛 회전 관련 함수 */
-	void RotateBase(float Value);
-	void RotateBarrel(float Value);
+    // 총알 발사 (차량에서 호출)
+    UFUNCTION(BlueprintCallable, Category = "Fire Control")
+    void FireBullet();
 
-	/** 발사 관련 함수 */
-	void StartFiringBullet();  // 버튼을 누를 때 호출
-	void StopFiringBullet();   // 버튼을 뗄 때 호출
-	void FireBullet();         // 총알 발사 (실제 발사)
-	void FireCannon();         // 대포 발사 (단발 발사)
-
-	/** 재장전 함수 */
-	void ReloadBullet();
-	void ReloadCannon();
+    // 대포 발사 (차량에서 호출)
+    UFUNCTION(BlueprintCallable, Category = "Fire Control")
+    void FireCannon();
 
 protected:
-	/** 터렛 회전 관련 변수 */
-	UPROPERTY(EditAnywhere, Category = "Turret Settings")
-	float BaseRotationSpeed = 50.0f;
+    /** 터렛 회전 속도 */
+    UPROPERTY(EditAnywhere, Category = "Turret Settings")
+    float BaseRotationSpeed = 50.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Turret Settings")
-	float BarrelRotationSpeed = 30.0f;
+    UPROPERTY(EditAnywhere, Category = "Turret Settings")
+    float BarrelRotationSpeed = 30.0f;
 
-	UPROPERTY(EditAnywhere, Category = "Turret Settings")
-	float MaxBarrelRoll = 45.0f;
+    UPROPERTY(EditAnywhere, Category = "Turret Settings")
+    float MaxBarrelPitch = 45.0f; // 포신 최대 각도
 
-	UPROPERTY(EditAnywhere, Category = "Turret Settings")
-	float MinBarrelRoll = -10.0f;
+    UPROPERTY(EditAnywhere, Category = "Turret Settings")
+    float MinBarrelPitch = -10.0f; // 포신 최소 각도
 
-	/** 총알 발사 관련 변수 */
-	UPROPERTY(EditAnywhere, Category = "Fire Settings", meta = (AllowPrivateAccess = "true"))
-	TSubclassOf<class ABulletProjectile> BulletProjectileClass;
+    /** 총알 및 대포 발사 설정 */
+    UPROPERTY(EditAnywhere, Category = "Fire Settings")
+    TSubclassOf<class ABulletProjectile> BulletProjectileClass;
 
-	UPROPERTY(EditAnywhere, Category = "Fire Settings")
-	float BulletFireRate = 0.1f; // 총알 발사 속도 (초 단위)
-
-	UPROPERTY(EditAnywhere, Category = "Fire Settings")
-	float BulletReloadTime = 3.0f;
-
-	UPROPERTY(EditAnywhere, Category = "Fire Settings")
-	int32 MaxBullets = 30;
-
-	UPROPERTY(VisibleAnywhere, Category = "Fire State")
-	int32 CurrentBullets;
-
-	UPROPERTY(VisibleAnywhere, Category = "Fire State")
-	bool bIsBulletReloading;
-
-	/** 대포 발사 관련 변수 */
-	UPROPERTY(EditAnywhere, Category = "Fire Settings", meta = (AllowPrivateAccess = "true"))
-	TSubclassOf<class ACannonProjectile> CannonProjectileClass;
-
-	UPROPERTY(EditAnywhere, Category = "Fire Settings")
-	float CannonReloadTime = 5.0f; // 대포 재장전 시간
-
-	UPROPERTY(VisibleAnywhere, Category = "Fire State")
-	bool bIsCannonReloading;
-
-	/** 타이머 핸들 */
-	FTimerHandle BulletFireTimerHandle;  // 총알 발사 타이머
-	FTimerHandle BulletReloadTimerHandle;
-	FTimerHandle CannonReloadTimerHandle; // 대포 재장전 타이머
+    UPROPERTY(EditAnywhere, Category = "Fire Settings")
+    TSubclassOf<class ACannonProjectile> CannonProjectileClass;
 };
+
+
