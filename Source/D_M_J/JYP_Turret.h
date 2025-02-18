@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Sound/SoundBase.h" // 사운드 관련 헤더 추가
 #include "JYP_Turret.generated.h"
 
 UCLASS()
@@ -10,69 +11,122 @@ class D_M_J_API AJYP_Turret : public AActor
     GENERATED_BODY()
 
 public:
-    // 생성자
     AJYP_Turret();
 
 protected:
-    // 게임 시작 시 호출
     virtual void BeginPlay() override;
 
 public:
-    // 매 프레임 호출
     virtual void Tick(float DeltaTime) override;
 
     /** ===================== 터렛 컴포넌트 ===================== */
 
-    // 터렛 본체
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     UStaticMeshComponent* BaseMesh;
 
-    // 포신 회전 중심
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     USceneComponent* BarrelPivot;
 
-    // 포신
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     UStaticMeshComponent* BarrelMesh;
 
-    // 총알 발사 위치
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     USceneComponent* MuzzleLocation;
 
+    /** ===================== 사운드 설정 ===================== */
+
+    UPROPERTY(EditAnywhere, Category = "Sound")
+    USoundBase* BulletFireSound;
+
+    UPROPERTY(EditAnywhere, Category = "Sound")
+    USoundBase* CannonFireSound;
+
+    UPROPERTY(EditAnywhere, Category = "Sound")
+    USoundBase* TurretMoveSound;
+
+    UPROPERTY(EditAnywhere, Category = "Sound")
+    USoundBase* BulletReloadSound;  // 기관총 장전 소리
+
+    UPROPERTY(EditAnywhere, Category = "Sound")
+    USoundBase* CannonReloadSound;  // 캐논 장전 소리
+
+    /** ===================== 터렛 회전 설정 ===================== */
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float BaseRotationSpeed = 50.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float BarrelRotationSpeed = 30.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float MinYawRotation = -90.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float MaxYawRotation = 90.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float MinBarrelPitch = -10.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Turret Settings")
+    float MaxBarrelPitch = 45.0f;
+
     /** ===================== 블루프린트에서 호출할 함수 ===================== */
 
-    // 터렛 회전 (차량에서 호출)
     UFUNCTION(BlueprintCallable, Category = "Turret Control")
     void RotateTurret(float YawValue, float PitchValue);
 
-    // 총알 발사 (차량에서 호출)
     UFUNCTION(BlueprintCallable, Category = "Fire Control")
     void FireBullet();
 
-    // 대포 발사 (차량에서 호출)
     UFUNCTION(BlueprintCallable, Category = "Fire Control")
     void FireCannon();
 
-protected:
-    /** 터렛 회전 속도 */
-    UPROPERTY(EditAnywhere, Category = "Turret Settings")
-    float BaseRotationSpeed = 50.0f;
+    /** ===================== 발사체 설정 ===================== */
 
-    UPROPERTY(EditAnywhere, Category = "Turret Settings")
-    float BarrelRotationSpeed = 30.0f;
-
-    UPROPERTY(EditAnywhere, Category = "Turret Settings")
-    float MaxBarrelPitch = 45.0f; // 포신 최대 각도
-
-    UPROPERTY(EditAnywhere, Category = "Turret Settings")
-    float MinBarrelPitch = -10.0f; // 포신 최소 각도
-
-    /** 총알 및 대포 발사 설정 */
     UPROPERTY(EditAnywhere, Category = "Fire Settings")
     TSubclassOf<class ABulletProjectile> BulletProjectileClass;
 
     UPROPERTY(EditAnywhere, Category = "Fire Settings")
     TSubclassOf<class ACannonProjectile> CannonProjectileClass;
+
+    /** ===================== 발사 관련 변수 및 함수 ===================== */
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fire Settings")
+    float BulletFireRate = 0.2f;
+
+    bool bIsFiringBullet = false;
+
+    FTimerHandle BulletFireTimerHandle;
+
+    UFUNCTION(BlueprintCallable, Category = "Fire Control")
+    void StartFiringBullet();
+
+    UFUNCTION(BlueprintCallable, Category = "Fire Control")
+    void StopFiringBullet();
+
+    /** ===================== 장전 관련 변수 및 함수 ===================== */
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ammo")
+    int32 CurrentBullets = 40;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Ammo")
+    bool bIsCannonReloading;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ammo")
+    bool bIsBulletReloading;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reload")
+    float BulletReloadTime = 5.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reload")
+    float CannonReloadTime = 3.0f;
+
+    FTimerHandle BulletReloadTimerHandle;
+    FTimerHandle CannonReloadTimerHandle;
+
+    UFUNCTION(BlueprintCallable, Category = "Reload")
+    void ReloadBullet();
+
+    UFUNCTION(BlueprintCallable, Category = "Reload")
+    void ReloadCannon();
 };
-
-
