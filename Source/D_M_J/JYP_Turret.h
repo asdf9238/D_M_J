@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Sound/SoundBase.h" // 사운드 관련 헤더 추가
+#include "TurretHUD.h"
 #include "JYP_Turret.generated.h"
 
 UCLASS()
@@ -49,6 +50,20 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "Sound")
     USoundBase* CannonReloadSound;  // 캐논 장전 소리
+
+
+    /** ===================== UI 시스템 ===================== */
+
+    UPROPERTY(EditAnywhere, Category = "UI")
+    TSubclassOf<UTurretHUD> TurretHUDClass; // 🔹 블루프린트 UI 연결용
+
+    UPROPERTY()
+    UTurretHUD* TurretHUD; // 🔹 UI 인스턴스
+
+    /** ===================== UI 업데이트 함수 ===================== */
+
+    void UpdateAmmoUI();
+    void UpdateCannonUI();
 
     /** ===================== 터렛 회전 설정 ===================== */
 

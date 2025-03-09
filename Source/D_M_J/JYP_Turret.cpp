@@ -5,6 +5,7 @@
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+#include "TurretHUD.h"
 
 // 생성자: 터렛의 기본 컴포넌트 초기화
 AJYP_Turret::AJYP_Turret()
@@ -31,6 +32,20 @@ AJYP_Turret::AJYP_Turret()
 void AJYP_Turret::BeginPlay()
 {
     Super::BeginPlay();
+
+    // 🔹 2P 컨트롤러 가져오기
+    APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
+
+    if (PlayerController2P && TurretHUDClass)
+    {
+        TurretHUD = CreateWidget<UTurretHUD>(PlayerController2P, TurretHUDClass);
+        if (TurretHUD)
+        {
+            TurretHUD->AddToViewport();
+            UpdateAmmoUI();
+            UpdateCannonUI();
+        }
+    }
 }
 
 void AJYP_Turret::Tick(float DeltaTime)
@@ -90,6 +105,9 @@ void AJYP_Turret::FireBullet()
     CurrentBullets--;
     UE_LOG(LogTemp, Log, TEXT("총알 발사! 남은 총알: %d"), CurrentBullets);
 
+    // 🔹 UI 업데이트 (현재 탄약 개수 반영)
+    UpdateAmmoUI();
+
     // 총알이 모두 소진되면 장전 시작
     if (CurrentBullets <= 0)
     {
@@ -104,6 +122,10 @@ void AJYP_Turret::FireBullet()
         
         UE_LOG(LogTemp, Warning, TEXT("총알 장전 시작 (%.1f초)"), BulletReloadTime);
         GetWorld()->GetTimerManager().SetTimer(BulletReloadTimerHandle, this, &AJYP_Turret::ReloadBullet, BulletReloadTime, false);
+
+        // 🔹 UI 업데이트 (장전 중으로 변경)
+        UpdateAmmoUI();
+
     }
 }
 
@@ -137,6 +159,10 @@ void AJYP_Turret::ReloadBullet()
     bIsBulletReloading = false;
     CurrentBullets = 40;
     UE_LOG(LogTemp, Log, TEXT("총알 장전 완료! 현재 총알: %d"), CurrentBullets);
+    
+    // 🔹 UI 업데이트 (장전 완료 후 탄약 표시)
+    UpdateAmmoUI();
+
 }
 
 // 대포 발사 (단발)
@@ -171,6 +197,9 @@ void AJYP_Turret::FireCannon()
 
     UE_LOG(LogTemp, Warning, TEXT("대포 장전 시작 (%.1f초)"), CannonReloadTime);
     GetWorld()->GetTimerManager().SetTimer(CannonReloadTimerHandle, this, &AJYP_Turret::ReloadCannon, CannonReloadTime, false);
+
+    // 🔹 캐논 UI 업데이트 (발사 후 장전 상태로 변경)
+    UpdateCannonUI();
 }
 
 // 대포 장전 완료
@@ -178,4 +207,25 @@ void AJYP_Turret::ReloadCannon()
 {
     bIsCannonReloading = false;
     UE_LOG(LogTemp, Log, TEXT("대포 장전 완료"));
+
+    // 🔹 캐논 UI 업데이트 (장전 완료 후 "발사 가능" 표시)
+    UpdateCannonUI();
+}
+
+// 🔹 탄약 UI 업데이트
+void AJYP_Turret::UpdateAmmoUI()
+{
+    if (TurretHUD)
+    {
+        TurretHUD->UpdateAmmoCount(CurrentBullets, bIsBulletReloading);
+    }
+}
+
+// 🔹 캐논 UI 업데이트
+void AJYP_Turret::UpdateCannonUI()
+{
+    if (TurretHUD)
+    {
+        TurretHUD->UpdateCannonStatus(!bIsCannonReloading);
+    }
 }
