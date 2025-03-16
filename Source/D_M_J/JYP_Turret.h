@@ -2,8 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Sound/SoundBase.h" // 사운드 관련 헤더 추가
+#include "Sound/SoundBase.h"
 #include "TurretHUD.h"
+
+class ABulletProjectile; // 🔹 총알 발사체 미리 선언
+class ACannonProjectile; // 🔹 캐논 발사체 미리 선언
+
 #include "JYP_Turret.generated.h"
 
 UCLASS()
@@ -34,6 +38,10 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     USceneComponent* MuzzleLocation;
 
+    UFUNCTION(BlueprintCallable, Category = "Camera")
+    void SetupTurretCamera();
+
+
     /** ===================== 사운드 설정 ===================== */
 
     UPROPERTY(EditAnywhere, Category = "Sound")
@@ -46,21 +54,30 @@ public:
     USoundBase* TurretMoveSound;
 
     UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* BulletReloadSound;  // 기관총 장전 소리
+    USoundBase* BulletReloadSound;
 
     UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* CannonReloadSound;  // 캐논 장전 소리
+    USoundBase* CannonReloadSound;
 
+    /** ===================== 🔥 머즐 플래시 효과 추가 ===================== */
+    UPROPERTY(EditAnywhere, Category = "Effects")
+    UParticleSystem* BulletMuzzleFlashEffect;
+
+    UPROPERTY(EditAnywhere, Category = "Effects")
+    UParticleSystem* CannonMuzzleFlashEffect;
+
+    void PlayMuzzleFlash(UParticleSystem* MuzzleEffect);
 
     /** ===================== UI 시스템 ===================== */
 
     UPROPERTY(EditAnywhere, Category = "UI")
-    TSubclassOf<UTurretHUD> TurretHUDClass; // 🔹 블루프린트 UI 연결용
+    TSubclassOf<UTurretHUD> TurretHUDClass;
 
     UPROPERTY()
-    UTurretHUD* TurretHUD; // 🔹 UI 인스턴스
+    UTurretHUD* TurretHUD;
 
-    /** ===================== UI 업데이트 함수 ===================== */
+    UFUNCTION(BlueprintCallable, Category = "HUD")
+    void SetupTurretHUD();
 
     void UpdateAmmoUI();
     void UpdateCannonUI();
@@ -119,6 +136,9 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Fire Control")
     void StopFiringBullet();
 
+    FVector GetVehicleVelocity(); // 차량 속도 가져오기
+
+
     /** ===================== 장전 관련 변수 및 함수 ===================== */
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ammo")
@@ -144,4 +164,6 @@ public:
 
     UFUNCTION(BlueprintCallable, Category = "Reload")
     void ReloadCannon();
+
+    bool bHasSetupHUD = false;
 };

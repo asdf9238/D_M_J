@@ -33,24 +33,57 @@ void AJYP_Turret::BeginPlay()
 {
     Super::BeginPlay();
 
+    // 🔹 UI 생성 및 설정
+    SetupTurretHUD();
+
     // 🔹 2P 컨트롤러 가져오기
     APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
 
     if (PlayerController2P && TurretHUDClass)
     {
+        if (TurretHUD) // 기존 UI가 있으면 삭제
+        {
+            TurretHUD->RemoveFromParent();
+            TurretHUD = nullptr;
+        }
+
         TurretHUD = CreateWidget<UTurretHUD>(PlayerController2P, TurretHUDClass);
         if (TurretHUD)
         {
-            TurretHUD->AddToViewport();
+            TurretHUD->AddToViewport(); // 🔹 UI를 화면에 추가
             UpdateAmmoUI();
             UpdateCannonUI();
         }
     }
+  
 }
 
 void AJYP_Turret::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+
+    // 🔹 2P 컨트롤러가 아직 없고, HUD 설정이 안 되어 있다면 계속 확인
+    if (!bHasSetupHUD)
+    {
+        APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
+
+        if (PlayerController2P) // 2P 컨트롤러가 감지되었으면 HUD 설정
+        {
+            SetupTurretHUD();
+            bHasSetupHUD = true; // 한 번만 실행되도록 설정
+        }
+    }
+
+   
+  if (MuzzleLocation)
+     {
+            // 🔹 MuzzleLocation의 상대 위치 가져오기
+            FVector MuzzleRelativeLocation = MuzzleLocation->GetRelativeLocation();
+            UE_LOG(LogTemp, Warning, TEXT("🔍 Muzzle Relative Location: %s"), *MuzzleRelativeLocation.ToString());
+     }
+    
+
+    
 }
 
 // 터렛 회전 (Yaw: 좌우, Pitch: 상하)
@@ -81,6 +114,39 @@ void AJYP_Turret::RotateTurret(float YawValue, float PitchValue)
     }
 }
 
+//총구 화염 이펙트 위치 가져오기
+void AJYP_Turret::PlayMuzzleFlash(UParticleSystem* MuzzleEffect)
+{
+    if (MuzzleEffect && MuzzleLocation)
+    {
+        FVector MuzzleFlashLocation = MuzzleLocation->GetComponentLocation();
+        UGameplayStatics::SpawnEmitterAttached(MuzzleEffect, MuzzleLocation, NAME_None, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::SnapToTarget);
+    }
+}
+
+void AJYP_Turret::SetupTurretCamera()
+{
+    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
+    if (!PlayerController) return;
+
+    // 🔹 2P 카메라를 터렛 카메라로 설정
+    PlayerController->SetViewTargetWithBlend(this, 0.0f);
+}
+
+
+//발사체 속도에 차량 속도 더하기
+FVector AJYP_Turret::GetVehicleVelocity()
+{
+    AActor* OwnerVehicle = GetOwner();
+    if (OwnerVehicle)
+    {
+        return OwnerVehicle->GetVelocity();
+    }
+    return FVector::ZeroVector;
+}
+
+
+
 // 총알 발사 (자동 발사 가능)
 void AJYP_Turret::FireBullet()
 {
@@ -89,12 +155,51 @@ void AJYP_Turret::FireBullet()
         StopFiringBullet();  // 총알이 없거나 장전 중이면 발사 중지
         return;
     }
+    // 🚀 2P 컨트롤러 가져오기
+    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
+    if (!PlayerController) return;
 
-    // 총알 생성
-    FVector SpawnLocation = MuzzleLocation->GetComponentLocation();
-    FRotator SpawnRotation = MuzzleLocation->GetComponentRotation();
-    GetWorld()->SpawnActor<ABulletProjectile>(BulletProjectileClass, SpawnLocation, SpawnRotation);
+    // 🔹 카메라 위치 & 회전값 가져오기
+    FVector CameraLocation;
+    FRotator CameraRotation;
+    PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
 
+    // 🔥 카메라 조준선 (Line Trace)
+    FVector TraceStart = CameraLocation;
+    FVector TraceEnd = TraceStart + (CameraRotation.Vector() * 10000.0f);
+
+    FHitResult HitResult;
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(this);
+
+    FVector TargetLocation = TraceEnd;
+    if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        TargetLocation = HitResult.ImpactPoint;
+    }
+
+    // 🔹 총구 위치에서 조준선 방향으로 총알 발사
+    FVector MuzzlePosition = MuzzleLocation->GetComponentLocation();
+    FVector FireDirection = (TargetLocation - MuzzlePosition).GetSafeNormal();
+
+    // 🔥 총알 생성
+    FRotator FireRotation = FireDirection.Rotation();
+    ABulletProjectile* Bullet = GetWorld()->SpawnActor<ABulletProjectile>(BulletProjectileClass, MuzzlePosition, FireRotation);
+
+    if (Bullet && Bullet->ProjectileMovement)
+    {
+        FVector VehicleVelocity = GetVehicleVelocity();
+        Bullet->ProjectileMovement->Velocity = FireDirection * Bullet->ProjectileMovement->InitialSpeed + VehicleVelocity;
+    }
+
+
+    PlayMuzzleFlash(BulletMuzzleFlashEffect);
+
+    // UI가 없으면 생성 (컷씬 이후 처음 발사 시)
+    if (!TurretHUD)
+    {
+        SetupTurretHUD();
+    }
     // 총알 발사 사운드 재생
     if (BulletFireSound)
     {
@@ -174,10 +279,45 @@ void AJYP_Turret::FireCannon()
         return;
     }
 
-    // 대포 생성
-    FVector SpawnLocation = MuzzleLocation->GetComponentLocation();
-    FRotator SpawnRotation = MuzzleLocation->GetComponentRotation();
-    GetWorld()->SpawnActor<ACannonProjectile>(CannonProjectileClass, SpawnLocation, SpawnRotation);
+    // 🚀 2P 컨트롤러 가져오기
+    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
+    if (!PlayerController) return;
+
+    // 🔹 카메라 위치 & 회전값 가져오기
+    FVector CameraLocation;
+    FRotator CameraRotation;
+    PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
+
+    // 🔥 카메라 조준선 (Line Trace)
+    FVector TraceStart = CameraLocation;
+    FVector TraceEnd = TraceStart + (CameraRotation.Vector() * 10000.0f);
+
+    FHitResult HitResult;
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(this);
+
+    FVector TargetLocation = TraceEnd;
+    if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        TargetLocation = HitResult.ImpactPoint;
+    }
+
+    // 🔹 총구 위치에서 조준선 방향으로 대포 발사
+    FVector MuzzlePosition = MuzzleLocation->GetComponentLocation();
+    FVector FireDirection = (TargetLocation - MuzzlePosition).GetSafeNormal();
+
+    // 🔥 대포탄 생성
+    FRotator FireRotation = FireDirection.Rotation();
+    ACannonProjectile* Cannon = GetWorld()->SpawnActor<ACannonProjectile>(CannonProjectileClass, MuzzlePosition, FireRotation);
+
+    if (Cannon && Cannon->ProjectileMovement)
+    {
+        FVector VehicleVelocity = GetVehicleVelocity();
+        Cannon->ProjectileMovement->Velocity = FireDirection * Cannon->ProjectileMovement->InitialSpeed + VehicleVelocity;
+    }
+
+    PlayMuzzleFlash(CannonMuzzleFlashEffect);
+
 
     // 대포 발사 사운드 재생
     if (CannonFireSound)
@@ -217,7 +357,14 @@ void AJYP_Turret::UpdateAmmoUI()
 {
     if (TurretHUD)
     {
+        UE_LOG(LogTemp, Warning, TEXT("🔫 UI 업데이트 실행 | 남은 탄약: %d | 장전 중: %s"),
+            CurrentBullets, bIsBulletReloading ? TEXT("True") : TEXT("False"));
+
         TurretHUD->UpdateAmmoCount(CurrentBullets, bIsBulletReloading);
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("🚨 UpdateAmmoUI: TurretHUD가 NULL입니다! UI 업데이트 실패."));
     }
 }
 
@@ -226,6 +373,58 @@ void AJYP_Turret::UpdateCannonUI()
 {
     if (TurretHUD)
     {
+        UE_LOG(LogTemp, Warning, TEXT("🔫 캐논 UI 업데이트 실행 | 장전 중: %s"),
+            bIsCannonReloading ? TEXT("True") : TEXT("False"));
+
         TurretHUD->UpdateCannonStatus(!bIsCannonReloading);
     }
+    else
+    {
+        UE_LOG(LogTemp, Error, TEXT("🚨 UpdateCannonUI: TurretHUD가 NULL입니다! UI 업데이트 실패."));
+    }
+}
+
+void AJYP_Turret::SetupTurretHUD()
+{
+    if (bHasSetupHUD) return; // 이미 실행되었으면 중복 실행 방지
+
+    APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
+    if (!PlayerController2P)
+    {
+        UE_LOG(LogTemp, Error, TEXT("🚨 2P 컨트롤러를 찾을 수 없습니다!"));
+        return;
+    }
+
+    if (!TurretHUDClass)
+    {
+        UE_LOG(LogTemp, Error, TEXT("🚨 TurretHUDClass가 설정되지 않았습니다! UI 생성 불가."));
+        return;
+    }
+
+    // 🔹 기존 UI 제거 (중복 생성 방지)
+    if (TurretHUD)
+    {
+        TurretHUD->RemoveFromParent();
+        TurretHUD = nullptr;
+    }
+
+    // 🔹 UI 생성
+    TurretHUD = CreateWidget<UTurretHUD>(PlayerController2P, TurretHUDClass);
+
+    if (!TurretHUD)
+    {
+        UE_LOG(LogTemp, Error, TEXT("🚨 TurretHUD 위젯 생성 실패!"));
+        return;
+    }
+
+    // 🔹 UI를 2P 화면에 추가
+    TurretHUD->AddToPlayerScreen(0);
+
+    UE_LOG(LogTemp, Warning, TEXT("✅ TurretHUD 위젯 생성 성공!"));
+
+    // 🔹 UI 업데이트 (탄약 & 캐논 상태)
+    UpdateAmmoUI();
+    UpdateCannonUI();
+
+    bHasSetupHUD = true; // HUD 설정 완료
 }
