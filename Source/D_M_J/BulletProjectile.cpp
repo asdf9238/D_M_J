@@ -24,8 +24,8 @@ ABulletProjectile::ABulletProjectile()
     // 이동 컴포넌트 설정 (속도 및 중력 적용)
     ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("ProjectileMovement"));
     ProjectileMovement->UpdatedComponent = CollisionComponent;
-    ProjectileMovement->InitialSpeed = 3000.0f;
-    ProjectileMovement->MaxSpeed = 3000.0f;
+    ProjectileMovement->InitialSpeed = 30000.0f;
+    ProjectileMovement->MaxSpeed = 30000.0f;
     ProjectileMovement->bRotationFollowsVelocity = true;
     ProjectileMovement->ProjectileGravityScale = 0.0f; // 중력 비활성화
 
@@ -42,12 +42,6 @@ void ABulletProjectile::BeginPlay()
 
     // 총알 자동 삭제 시간 설정
     SetLifeSpan(LifeSpan);
-
-    // 발사 이펙트 재생
-    if (LaunchEffect)
-    {
-        UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), LaunchEffect, GetActorLocation(), GetActorRotation(), true);
-    }
 
     // 연기 트레일 활성화
     if (SmokeTrail)
@@ -91,3 +85,12 @@ void ABulletProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, 
     // 총알 제거
     Destroy();
 }
+
+void ABulletProjectile::SetVelocity(FVector NewVelocity)
+{
+    if (ProjectileMovement)
+    {
+        ProjectileMovement->Velocity = NewVelocity;
+    }
+}
+

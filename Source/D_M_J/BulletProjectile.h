@@ -2,7 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Sound/SoundBase.h" // 사운드 관련 헤더 추가
+#include "GameFramework/ProjectileMovementComponent.h"
+#include "Sound/SoundBase.h"
 #include "BulletProjectile.generated.h"
 
 UCLASS()
@@ -26,6 +27,12 @@ public:
     UFUNCTION()
     void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
+    void SetVelocity(FVector NewVelocity);
+
+    /** 총알 이동을 담당하는 컴포넌트 */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    class UProjectileMovementComponent* ProjectileMovement;
+
 protected:
     /** 총알 메시 (모양을 나타내는 메시) */
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -35,13 +42,7 @@ protected:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     class USphereComponent* CollisionComponent;
 
-    /** 총알 이동을 담당하는 컴포넌트 */
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    class UProjectileMovementComponent* ProjectileMovement;
-
-    /** 발사 시 재생될 이펙트 */
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effects")
-    UParticleSystem* LaunchEffect;
+   
 
     /** 충돌 시 재생될 이펙트 */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effects")

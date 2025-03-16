@@ -5,7 +5,7 @@
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "Sound/SoundBase.h" // 사운드 관련 헤더 추가
+#include "Sound/SoundBase.h"
 
 // 생성자
 ACannonProjectile::ACannonProjectile()
@@ -24,8 +24,8 @@ ACannonProjectile::ACannonProjectile()
     // 이동 컴포넌트 설정 (속도 및 중력 적용)
     ProjectileMovement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("ProjectileMovement"));
     ProjectileMovement->UpdatedComponent = CollisionComponent;
-    ProjectileMovement->InitialSpeed = 1500.0f; // 속도 증가
-    ProjectileMovement->MaxSpeed = 1500.0f;
+    ProjectileMovement->InitialSpeed = 30000.0f;
+    ProjectileMovement->MaxSpeed = 30000.0f;
     ProjectileMovement->bRotationFollowsVelocity = true;
     ProjectileMovement->ProjectileGravityScale = 1.3f; // 포물선 움직임
 
@@ -42,12 +42,6 @@ void ACannonProjectile::BeginPlay()
 
     // 발사체 자동 삭제 시간 설정
     SetLifeSpan(LifeSpan);
-
-    // 발사 이펙트 재생
-    if (LaunchEffect)
-    {
-        UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), LaunchEffect, GetActorLocation(), GetActorRotation(), true);
-    }
 
     // 연기 트레일 활성화
     if (SmokeTrail)
@@ -91,3 +85,12 @@ void ACannonProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, 
     // 발사체 제거
     Destroy();
 }
+
+void ACannonProjectile::SetVelocity(FVector NewVelocity)
+{
+    if (ProjectileMovement)
+    {
+        ProjectileMovement->Velocity = NewVelocity;
+    }
+}
+
