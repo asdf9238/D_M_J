@@ -6,6 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "TurretHUD.h"
+#include "NiagaraFunctionLibrary.h"
 
 // 생성자: 터렛의 기본 컴포넌트 초기화
 AJYP_Turret::AJYP_Turret()
@@ -27,6 +28,15 @@ AJYP_Turret::AJYP_Turret()
     // 총알 & 대포 발사 위치
     MuzzleLocation = CreateDefaultSubobject<USceneComponent>(TEXT("MuzzleLocation"));
     MuzzleLocation->SetupAttachment(BarrelMesh);
+
+    LaserBeamComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("LaserBeam"));
+    LaserBeamComponent->SetupAttachment(MuzzleLocation); // 총구에 부착
+    LaserBeamComponent->SetAutoActivate(false); // 자동 실행 X
+
+    LaserMuzzleEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("LaserMuzzleFlash"));
+    LaserMuzzleEffectComponent->SetupAttachment(MuzzleLocation);
+    LaserMuzzleEffectComponent->SetAutoActivate(false); // 시작 시 꺼져있게
+
 }
 
 void AJYP_Turret::BeginPlay()
@@ -55,7 +65,18 @@ void AJYP_Turret::BeginPlay()
             UpdateCannonUI();
         }
     }
+
+    // 머즐 이펙트 시스템 지정 (런타임에 설정해도 됨)
+    if (LaserMuzzleFlashEffect)
+    {
+        LaserMuzzleEffectComponent->SetAsset(LaserMuzzleFlashEffect);
+    }
+
+
+
   
+    CurrentLaserEnergy = MaxLaserEnergy;
+
 }
 
 void AJYP_Turret::Tick(float DeltaTime)
@@ -73,14 +94,6 @@ void AJYP_Turret::Tick(float DeltaTime)
             bHasSetupHUD = true; // 한 번만 실행되도록 설정
         }
     }
-
-   
-  if (MuzzleLocation)
-     {
-            // 🔹 MuzzleLocation의 상대 위치 가져오기
-            FVector MuzzleRelativeLocation = MuzzleLocation->GetRelativeLocation();
-            UE_LOG(LogTemp, Warning, TEXT("🔍 Muzzle Relative Location: %s"), *MuzzleRelativeLocation.ToString());
-     }
     
 
     
@@ -145,6 +158,155 @@ FVector AJYP_Turret::GetVehicleVelocity()
     return FVector::ZeroVector;
 }
 
+// 🔥 레이저 발사 시작
+void AJYP_Turret::StartLaserBeam()
+{
+    if (bIsFiringLaser || !LaserBeamEffect || CurrentLaserEnergy <= 0.0f)
+        return;
+
+    bIsFiringLaser = true;
+
+    // 메인 레이저 빔 시작
+    LaserBeamComponent->SetAsset(LaserBeamEffect);
+    LaserBeamComponent->Activate(true);
+
+    // ✅ 머즐 플래시 시작
+    if (LaserMuzzleEffectComponent && LaserMuzzleFlashEffect)
+    {
+        LaserMuzzleEffectComponent->Activate(true);
+    }
+
+    GetWorld()->GetTimerManager().SetTimer(
+        LaserUpdateTimer,
+        this,
+        &AJYP_Turret::UpdateLaserBeam,
+        0.01f,
+        true
+    );
+
+    if (bIsLaserRecharging)
+    {
+        GetWorld()->GetTimerManager().ClearTimer(LaserRechargeTimer);
+        bIsLaserRecharging = false;
+    }
+}
+
+// 🔄 레이저 위치 업데이트 + 에너지 소모
+void AJYP_Turret::UpdateLaserBeam()
+{
+    if (!bIsFiringLaser || !LaserBeamComponent)
+        return;
+
+    CurrentLaserEnergy -= LaserDrainRate * 0.01f;
+    if (CurrentLaserEnergy <= 0.0f)
+    {
+        CurrentLaserEnergy = 0.0f;
+        StopLaserBeam();
+        return;
+    }
+
+    FVector StartLocation = MuzzleLocation->GetComponentLocation();
+    FVector ForwardVector = MuzzleLocation->GetForwardVector();
+    FVector EndLocation = StartLocation + (ForwardVector * LaserMaxRange);
+
+    FHitResult HitResult;
+    FCollisionQueryParams Params;
+    Params.AddIgnoredActor(this);
+
+    bool bHit = GetWorld()->LineTraceSingleByChannel(
+        HitResult,
+        StartLocation,
+        EndLocation,
+        ECC_Visibility,
+        Params
+    );
+
+    FVector BeamWorldEnd = bHit ? HitResult.ImpactPoint : EndLocation;
+    FVector BeamLocalEnd = MuzzleLocation->GetComponentTransform().InverseTransformPosition(BeamWorldEnd);
+
+    LaserBeamComponent->SetWorldLocation(StartLocation);
+    LaserBeamComponent->SetVectorParameter(TEXT("BeamEnd"), BeamLocalEnd);
+
+    if (bHit && HitResult.GetActor())
+    {
+        UGameplayStatics::ApplyDamage(
+            HitResult.GetActor(),
+            0.5f, // 데미지 수치 조절 가능
+            GetInstigatorController(), // 공격자 (보통 플레이어)
+            this, // 데미지 유발자
+            UDamageType::StaticClass()
+        );
+    }
+
+
+    // ✅ 피격 이펙트 생성
+    if (bHit && LaserImpactEffect)
+    {
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            LaserImpactEffect,
+            HitResult.ImpactPoint,
+            HitResult.ImpactNormal.Rotation()
+        );
+    }
+}
+
+
+
+// 🛑 레이저 발사 중지
+void AJYP_Turret::StopLaserBeam()
+{
+    if (!bIsFiringLaser)
+        return;
+
+    bIsFiringLaser = false;
+
+    if (LaserBeamComponent)
+    {
+        LaserBeamComponent->DeactivateImmediate();
+    }
+
+    if (LaserMuzzleEffectComponent)
+    {
+        LaserMuzzleEffectComponent->DeactivateImmediate();
+    }
+
+    // 💥 반드시 타이머 정리
+    GetWorld()->GetTimerManager().ClearTimer(LaserUpdateTimer);
+
+    if (!bIsLaserRecharging)
+    {
+        bIsLaserRecharging = true;
+
+        GetWorld()->GetTimerManager().SetTimer(
+            LaserRechargeTimer,
+            this,
+            &AJYP_Turret::RechargeLaser,
+            0.1f,
+            true
+        );
+    }
+}
+
+
+// 🔋 에너지 충전
+void AJYP_Turret::RechargeLaser()
+{
+    if (bIsFiringLaser)
+    {
+        GetWorld()->GetTimerManager().ClearTimer(LaserRechargeTimer);
+        bIsLaserRecharging = false;
+        return;
+    }
+
+    CurrentLaserEnergy += LaserRechargeRate * 0.1f;
+    if (CurrentLaserEnergy >= MaxLaserEnergy)
+    {
+        CurrentLaserEnergy = MaxLaserEnergy;
+        GetWorld()->GetTimerManager().ClearTimer(LaserRechargeTimer);
+        bIsLaserRecharging = false;
+    }
+}
 
 
 // 총알 발사 (자동 발사 가능)

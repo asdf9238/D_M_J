@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Sound/SoundBase.h"
 #include "TurretHUD.h"
 
@@ -66,7 +68,19 @@ public:
     UPROPERTY(EditAnywhere, Category = "Effects")
     UParticleSystem* CannonMuzzleFlashEffect;
 
+    UPROPERTY(EditAnywhere, Category = "Effects")
+    UNiagaraSystem* LaserMuzzleFlashEffect;
+
+    UPROPERTY()
+    UNiagaraComponent* LaserMuzzleEffectComponent;
+
     void PlayMuzzleFlash(UParticleSystem* MuzzleEffect);
+
+    // 레이저 피격 이펙트
+
+    UPROPERTY(EditAnywhere, Category = "Laser")
+    UNiagaraSystem* LaserImpactEffect;
+
 
     /** ===================== UI 시스템 ===================== */
 
@@ -166,4 +180,50 @@ public:
     void ReloadCannon();
 
     bool bHasSetupHUD = false;
+
+
+
+
+    /** ===================== 🔥 Niagara Laser System ===================== */
+
+      // Niagara 이펙트 시스템 (에디터에서 NS_LaserBeam 지정)
+    UPROPERTY(EditAnywhere, Category = "Laser")
+    UNiagaraSystem* LaserBeamEffect;
+
+    // 나이아가라 컴포넌트
+    UPROPERTY()
+    UNiagaraComponent* LaserBeamComponent;
+
+    // 최대 사거리
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
+    float LaserMaxRange = 5000.0f;
+
+    // 에너지 시스템
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
+    float MaxLaserEnergy = 20.0f;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Laser")
+    float CurrentLaserEnergy;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
+    float LaserDrainRate = 1.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
+    float LaserRechargeRate = 2.5f;
+
+    bool bIsFiringLaser = false;
+    bool bIsLaserRecharging = false;
+
+    FTimerHandle LaserUpdateTimer;
+    FTimerHandle LaserRechargeTimer;
+
+    // Laser 제어 함수
+    UFUNCTION(BlueprintCallable, Category = "Laser")
+    void StartLaserBeam();
+
+    UFUNCTION(BlueprintCallable, Category = "Laser")
+    void StopLaserBeam();
+
+    void UpdateLaserBeam();
+    void RechargeLaser();
 };
