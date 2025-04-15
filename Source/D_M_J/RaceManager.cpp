@@ -89,7 +89,7 @@ void ARaceManager::FinishRace(bool bClear)
     if (bClear)
     {
         UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 클리어!"));
-        UGameplayStatics::OpenLevel(this, FName("SelectTrack"));
+        UGameplayStatics::OpenLevel(this, FName("StartMap"));
     }
     else
     {
