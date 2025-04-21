@@ -17,8 +17,16 @@ protected:
     virtual void Tick(float DeltaTime) override;
 
 public:
+    
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Race")
     float RemainingTime;
+
+
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Race")
+    float StartTime = 300.0f;
+
+
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Race")
     int32 MaxLaps;
@@ -38,11 +46,20 @@ public:
     UPROPERTY()
     class URaceHUDWidget* RaceHUD;
 
+    // Race 완료 시 표시할 위젯 클래스
+
+    UPROPERTY(EditAnywhere, Category = "UI")
+    TSubclassOf<UUserWidget> RaceResultWidgetClass;
+
+
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Race")
     bool RaceStarted;
 
+
     UFUNCTION(BlueprintCallable, Category = "Race")
-    void StartRace(float StartTime);
+    void StartRace();
+
 
     UFUNCTION(BlueprintCallable, Category = "Race")
     void FinishRace(bool bClear);

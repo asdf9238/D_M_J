@@ -22,6 +22,8 @@ void AStartLine::BeginPlay()
     Super::BeginPlay();
 }
 
+// StartLine.cpp
+
 void AStartLine::OnStartLineOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
     UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
@@ -31,10 +33,10 @@ void AStartLine::OnStartLineOverlap(UPrimitiveComponent* OverlappedComponent, AA
     if (PlayerPawn && PlayerPawn->GetController<APlayerController>())
     {
         ARaceManager* RaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
-        if (RaceManager)
+        if (RaceManager && !RaceManager->RaceStarted)
         {
-            // 🚗 플레이어가 출발선을 지나면 레이스 시작
-            RaceManager->StartRace(300.0f);
+            // ✅ 여기에서 StartTime을 넘겨줌
+            RaceManager->StartRace();
         }
     }
 }

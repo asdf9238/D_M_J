@@ -10,7 +10,7 @@ ARaceManager::ARaceManager()
     PrimaryActorTick.bCanEverTick = true;
 
     // ✅ 블루프린트에서 값을 설정할 것이므로 기본값을 설정하지 않음
-    RemainingTime = 300.0f;
+    //RemainingTime = 300.0f;  더이상 안씀
     CurrentLap = 0;
     CurrentCheckpointIndex = 0;
     RaceStarted = false;
@@ -71,32 +71,51 @@ void ARaceManager::Tick(float DeltaTime)
     }
 }
 
-void ARaceManager::StartRace(float StartTime)
+// RaceManager.cpp
+
+void ARaceManager::StartRace()
 {
     if (!RaceStarted)
     {
         RaceStarted = true;
-        RemainingTime = StartTime;
+        RemainingTime = StartTime;  // ✅ 여기서 정확히 시간 넣어줌!
         CurrentLap = 0;
         CurrentCheckpointIndex = 0;
+
         UpdateRaceHUD();
-        UE_LOG(LogTemp, Warning, TEXT("🚦 레이스 시작!"));
+        UE_LOG(LogTemp, Warning, TEXT("🚦 레이스 시작! 시간: %.1f"), RemainingTime);
     }
 }
 
+
 void ARaceManager::FinishRace(bool bClear)
 {
-    if (bClear)
+    UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 종료: %s"), bClear ? TEXT("클리어") : TEXT("실패"));
+
+
+    // ✅ HUD 제거
+    if (RaceHUD)
     {
-        UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 클리어!"));
-        UGameplayStatics::OpenLevel(this, FName("StartMap"));
+        RaceHUD->RemoveFromParent(); // ← 이 한 줄이면 게임 UI 사라짐!
+        RaceHUD = nullptr; // 혹시라도 재사용 방지
+    }
+
+    //  결과 위젯 하나만 생성
+    if (RaceResultWidgetClass)
+    {
+        UUserWidget* ResultWidget = CreateWidget<UUserWidget>(GetWorld(), RaceResultWidgetClass);
+        if (ResultWidget)
+        {
+            ResultWidget->AddToViewport();
+            
+        }
     }
     else
     {
-        UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 오버 - Retire!"));
+        UE_LOG(LogTemp, Error, TEXT("결과 위젯 클래스가 지정되지 않았습니다."));
     }
 
-    // ✅ 모든 체크포인트 다시 보이게 설정 (랩을 돌면 체크포인트 리셋)
+    // ✅ 체크포인트 다시 보이게
     for (AActor* Actor : RaceCheckpoints)
     {
         ARaceCheckpoint* Checkpoint = Cast<ARaceCheckpoint>(Actor);
@@ -105,10 +124,13 @@ void ARaceManager::FinishRace(bool bClear)
             Checkpoint->ShowCheckpoint();
         }
     }
+
+    RaceStarted = false;
     CurrentLap = FMath::Clamp(CurrentLap, 0, MaxLaps);
     UpdateRaceHUD();
-   
 }
+
+
 
 
 bool ARaceManager::IsCheckpointValid(int32 CheckpointID)
