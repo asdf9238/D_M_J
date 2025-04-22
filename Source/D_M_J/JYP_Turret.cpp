@@ -1,10 +1,10 @@
 #include "JYP_Turret.h"
-#include "BulletProjectile.h"
-#include "CannonProjectile.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+#include "Components/AudioComponent.h"
+#include "DrawDebugHelpers.h"
 #include "TurretHUD.h"
 #include "NiagaraFunctionLibrary.h"
 
@@ -37,6 +37,22 @@ AJYP_Turret::AJYP_Turret()
     LaserMuzzleEffectComponent->SetupAttachment(MuzzleLocation);
     LaserMuzzleEffectComponent->SetAutoActivate(false); // 시작 시 꺼져있게
 
+    // ✅ 레이저 루프 사운드 컴포넌트 생성
+    LaserSoundComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("LaserSoundComponent"));
+    LaserSoundComponent->SetupAttachment(MuzzleLocation); // 총구에 붙이기
+    LaserSoundComponent->bAutoActivate = false;
+
+    // 차징 이펙트 컴포넌트
+    ChargingLoopComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("ChargingLoopEffect"));
+    ChargingLoopComponent->SetupAttachment(MuzzleLocation);
+    ChargingLoopComponent->SetAutoActivate(false);
+
+    // 차징 사운드 컴포넌트
+    ChargingSoundComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("ChargingSoundComponent"));
+    ChargingSoundComponent->SetupAttachment(MuzzleLocation);
+    ChargingSoundComponent->bAutoActivate = false;
+
+
 }
 
 void AJYP_Turret::BeginPlay()
@@ -61,8 +77,7 @@ void AJYP_Turret::BeginPlay()
         if (TurretHUD)
         {
             TurretHUD->AddToViewport(); // 🔹 UI를 화면에 추가
-            UpdateAmmoUI();
-            UpdateCannonUI();
+          
         }
     }
 
@@ -76,6 +91,13 @@ void AJYP_Turret::BeginPlay()
 
   
     CurrentLaserEnergy = MaxLaserEnergy;
+
+    // ✅ 루프 사운드 에셋 연결
+    if (LaserLoopSound && LaserSoundComponent)
+    {
+        LaserSoundComponent->SetSound(LaserLoopSound);
+    }
+
 
 }
 
@@ -94,7 +116,7 @@ void AJYP_Turret::Tick(float DeltaTime)
             bHasSetupHUD = true; // 한 번만 실행되도록 설정
         }
     }
-    
+
 
     
 }
@@ -147,16 +169,6 @@ void AJYP_Turret::SetupTurretCamera()
 }
 
 
-//발사체 속도에 차량 속도 더하기
-FVector AJYP_Turret::GetVehicleVelocity()
-{
-    AActor* OwnerVehicle = GetOwner();
-    if (OwnerVehicle)
-    {
-        return OwnerVehicle->GetVelocity();
-    }
-    return FVector::ZeroVector;
-}
 
 // 🔥 레이저 발사 시작
 void AJYP_Turret::StartLaserBeam()
@@ -165,6 +177,13 @@ void AJYP_Turret::StartLaserBeam()
         return;
 
     bIsFiringLaser = true;
+
+    // ✅ 레이저 루프 사운드 재생
+    if (LaserSoundComponent && !LaserSoundComponent->IsPlaying())
+    {
+        LaserSoundComponent->Play();
+    }
+
 
     // 메인 레이저 빔 시작
     LaserBeamComponent->SetAsset(LaserBeamEffect);
@@ -188,6 +207,14 @@ void AJYP_Turret::StartLaserBeam()
     {
         GetWorld()->GetTimerManager().ClearTimer(LaserRechargeTimer);
         bIsLaserRecharging = false;
+    }
+}
+
+void AJYP_Turret::UpdateLaserUI()
+{
+    if (TurretHUD)
+    {
+        TurretHUD->UpdateLaserEnergy(CurrentLaserEnergy, MaxLaserEnergy);
     }
 }
 
@@ -249,6 +276,9 @@ void AJYP_Turret::UpdateLaserBeam()
             HitResult.ImpactNormal.Rotation()
         );
     }
+
+    // ✅ 이게 꼭 있어야 UI에 값 전달됨!
+    UpdateLaserUI();
 }
 
 
@@ -260,6 +290,12 @@ void AJYP_Turret::StopLaserBeam()
         return;
 
     bIsFiringLaser = false;
+
+    // ✅ 루프 사운드 중지
+    if (LaserSoundComponent && LaserSoundComponent->IsPlaying())
+    {
+        LaserSoundComponent->Stop();
+    }
 
     if (LaserBeamComponent)
     {
@@ -306,245 +342,223 @@ void AJYP_Turret::RechargeLaser()
         GetWorld()->GetTimerManager().ClearTimer(LaserRechargeTimer);
         bIsLaserRecharging = false;
     }
+
+    UpdateLaserUI();
+}
+
+void AJYP_Turret::StartChargingShot()
+{
+    if (bIsChargingShot)
+        return;
+
+    bIsChargingShot = true;
+    CurrentChargeTime = 0.0f;
+    bIsChargeReady = false;
+
+    // ✅ 차징 이펙트
+    if (ChargingLoopComponent && ChargeChargingLoopEffect)
+    {
+        ChargingLoopComponent->SetAsset(ChargeChargingLoopEffect);
+        ChargingLoopComponent->Activate(true);
+    }
+
+    // ✅ 일회용 사운드 재생 (루프 아님)
+    if (ChargingSoundComponent && ChargeShotChargingSound)
+    {
+        ChargingSoundComponent->SetSound(ChargeShotChargingSound);
+        ChargingSoundComponent->Play();
+    }
+
+    // ✅ 타이머 시작
+    GetWorld()->GetTimerManager().SetTimer(
+        ChargeShotTimerHandle,
+        this,
+        &AJYP_Turret::UpdateChargeShotProgress,
+        0.1f,
+        true
+    );
 }
 
 
-// 총알 발사 (자동 발사 가능)
-void AJYP_Turret::FireBullet()
+// 차징 시간 누적용 내부 함수. 타이머에 의해 반복 호출됨
+void AJYP_Turret::UpdateChargeShotProgress()
 {
-    if (bIsBulletReloading || CurrentBullets <= 0 || !BulletProjectileClass)
-    {
-        StopFiringBullet();  // 총알이 없거나 장전 중이면 발사 중지
-        return;
-    }
-    // 🚀 2P 컨트롤러 가져오기
-    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
-    if (!PlayerController) return;
+    CurrentChargeTime += 0.1f;
 
-    // 🔹 카메라 위치 & 회전값 가져오기
+
+
+    // 3초 이상 충전되면 발사 조건을 만족시킴
+    if (CurrentChargeTime >= ChargeTimeRequired)
+    {
+        bIsChargeReady = true;
+    }
+
+    if (TurretHUD)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("📤 UpdateChargeProgress() 호출 중... %f / %f"), CurrentChargeTime, ChargeTimeRequired);
+        TurretHUD->UpdateChargeProgress(CurrentChargeTime, ChargeTimeRequired);
+    }
+
+   
+
+
+}
+
+
+
+void AJYP_Turret::StopChargingShot()
+{
+    if (!bIsChargingShot)
+        return;
+
+    bIsChargingShot = false;
+
+    // ✅ 타이머 중지
+    GetWorld()->GetTimerManager().ClearTimer(ChargeShotTimerHandle);
+
+    // ✅ 이펙트 끄기
+    if (ChargingLoopComponent)
+    {
+        ChargingLoopComponent->DeactivateImmediate();
+    }
+
+    // ✅ 사운드 강제 중단
+    if (ChargingSoundComponent && ChargingSoundComponent->IsPlaying())
+    {
+        ChargingSoundComponent->Stop();
+    }
+
+    // ✅ HUD 초기화
+    if (TurretHUD)
+    {
+        TurretHUD->UpdateChargeProgress(0.0f, ChargeTimeRequired);
+    }
+
+    // ✅ 발사
+    if (bIsChargeReady)
+    {
+        FireChargeShot();
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("차징 실패: 충전 시간이 부족합니다."));
+    }
+
+    CurrentChargeTime = 0.0f;
+    bIsChargeReady = false;
+}
+
+
+
+
+
+// 차징샷 발사 처리 함수
+void AJYP_Turret::FireChargeShot()
+{
+    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
+    if (!PlayerController || !MuzzleLocation)
+        return;
+
+    // 카메라 기준으로 라인트레이스 방향 계산
     FVector CameraLocation;
     FRotator CameraRotation;
     PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
 
-    // 🔥 카메라 조준선 (Line Trace)
     FVector TraceStart = CameraLocation;
-    FVector TraceEnd = TraceStart + (CameraRotation.Vector() * 10000.0f);
+    FVector TraceEnd = TraceStart + (CameraRotation.Vector() * 10000.0f); // 최대 사거리
 
-    FHitResult HitResult;
-    FCollisionQueryParams QueryParams;
-    QueryParams.AddIgnoredActor(this);
+    FHitResult Hit;
+    FCollisionQueryParams Params;
+    Params.AddIgnoredActor(this);
 
-    FVector TargetLocation = TraceEnd;
-    if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    // 라인트레이스 실행
+    bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params);
+
+    if (ChargeShotTrailEffect && MuzzleLocation)
     {
-        TargetLocation = HitResult.ImpactPoint;
-    }
-
-    // 🔹 총구 위치에서 조준선 방향으로 총알 발사
-    FVector MuzzlePosition = MuzzleLocation->GetComponentLocation();
-    FVector FireDirection = (TargetLocation - MuzzlePosition).GetSafeNormal();
-
-    // 🔥 총알 생성
-    FRotator FireRotation = FireDirection.Rotation();
-    ABulletProjectile* Bullet = GetWorld()->SpawnActor<ABulletProjectile>(BulletProjectileClass, MuzzlePosition, FireRotation);
-
-    if (Bullet && Bullet->ProjectileMovement)
-    {
-        FVector VehicleVelocity = GetVehicleVelocity();
-        Bullet->ProjectileMovement->Velocity = FireDirection * Bullet->ProjectileMovement->InitialSpeed + VehicleVelocity;
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            ChargeShotTrailEffect,
+            MuzzleLocation->GetComponentLocation(),
+            MuzzleLocation->GetComponentRotation()
+        );
     }
 
 
-    PlayMuzzleFlash(BulletMuzzleFlashEffect);
-
-    // UI가 없으면 생성 (컷씬 이후 처음 발사 시)
-    if (!TurretHUD)
+    // 발사 사운드 재생
+    if (ChargeShotFireSound)
     {
-        SetupTurretHUD();
-    }
-    // 총알 발사 사운드 재생
-    if (BulletFireSound)
-    {
-        UGameplayStatics::PlaySoundAtLocation(this, BulletFireSound, GetActorLocation());
+        UGameplayStatics::PlaySoundAtLocation(this, ChargeShotFireSound, GetActorLocation());
     }
 
-    // 총알 개수 감소 및 상태 체크
-    CurrentBullets--;
-    UE_LOG(LogTemp, Log, TEXT("총알 발사! 남은 총알: %d"), CurrentBullets);
-
-    // 🔹 UI 업데이트 (현재 탄약 개수 반영)
-    UpdateAmmoUI();
-
-    // 총알이 모두 소진되면 장전 시작
-    if (CurrentBullets <= 0)
+    // 총구 이펙트 재생
+    if (ChargeShotMuzzleEffect && MuzzleLocation)
     {
-        bIsBulletReloading = true;
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            ChargeShotMuzzleEffect,
+            MuzzleLocation->GetComponentLocation(),
+            MuzzleLocation->GetComponentRotation()
+        );
+    }
 
-        //  장전 시작 소리 재생
-        if (BulletReloadSound)
+    // 🔥 여기서 궤적 이펙트 소환
+    if (ChargeShotTrailEffect && MuzzleLocation)
+    {
+        FVector Start = MuzzleLocation->GetComponentLocation();
+        FVector End;
+
+        if (bHit)
         {
-            UGameplayStatics::PlaySoundAtLocation(this, BulletReloadSound, GetActorLocation());
+            End = Hit.ImpactPoint;
+        }
+        else
+        {
+            End = Start + CameraRotation.Vector() * 10000.0f; // 뚫고 나가는 느낌
         }
 
-        
-        UE_LOG(LogTemp, Warning, TEXT("총알 장전 시작 (%.1f초)"), BulletReloadTime);
-        GetWorld()->GetTimerManager().SetTimer(BulletReloadTimerHandle, this, &AJYP_Turret::ReloadBullet, BulletReloadTime, false);
+        UNiagaraComponent* TrailFX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            ChargeShotTrailEffect,
+            Start,
+            (End - Start).Rotation()
+        );
 
-        // 🔹 UI 업데이트 (장전 중으로 변경)
-        UpdateAmmoUI();
+        if (TrailFX)
+        {
+            TrailFX->SetNiagaraVariableVec3(TEXT("User.start"), Start);
+            TrailFX->SetNiagaraVariableVec3(TEXT("User.end"), End);
+        }
+    }
 
+
+
+    // 타겟에 적중했을 경우 처리
+    if (bHit && Hit.GetActor())
+    {
+        // 피격 지점 이펙트 재생
+        if (ChargeShotImpactEffect)
+        {
+            UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+                GetWorld(),
+                ChargeShotImpactEffect,
+                Hit.ImpactPoint,
+                Hit.ImpactNormal.Rotation()
+            );
+        }
+
+        // 데미지 적용
+        UGameplayStatics::ApplyDamage(
+            Hit.GetActor(),
+            ChargeShotDamage, // 차징샷 데미지 수치 블루프린트에서 수정
+            GetInstigatorController(),
+            this,
+            UDamageType::StaticClass()
+        );
     }
 }
 
-// 자동 발사 시작 (버튼 누름)
-void AJYP_Turret::StartFiringBullet()
-{
-    if (bIsFiringBullet || bIsBulletReloading || CurrentBullets <= 0 || !BulletProjectileClass)
-    {
-        return;
-    }
 
-    bIsFiringBullet = true;
-
-    // 첫 번째 발사 실행
-    FireBullet();
-
-    // 일정 간격으로 자동 발사
-    GetWorld()->GetTimerManager().SetTimer(BulletFireTimerHandle, this, &AJYP_Turret::FireBullet, BulletFireRate, true);
-}
-
-// 자동 발사 중지 (버튼 뗌)
-void AJYP_Turret::StopFiringBullet()
-{
-    bIsFiringBullet = false;
-    GetWorld()->GetTimerManager().ClearTimer(BulletFireTimerHandle);
-}
-
-// 총알 장전 완료
-void AJYP_Turret::ReloadBullet()
-{
-    bIsBulletReloading = false;
-    CurrentBullets = 40;
-    UE_LOG(LogTemp, Log, TEXT("총알 장전 완료! 현재 총알: %d"), CurrentBullets);
-    
-    // 🔹 UI 업데이트 (장전 완료 후 탄약 표시)
-    UpdateAmmoUI();
-
-}
-
-// 대포 발사 (단발)
-void AJYP_Turret::FireCannon()
-{
-    if (bIsCannonReloading || !CannonProjectileClass)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("대포 발사 불가 (장전 중)"));
-        return;
-    }
-
-    // 🚀 2P 컨트롤러 가져오기
-    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
-    if (!PlayerController) return;
-
-    // 🔹 카메라 위치 & 회전값 가져오기
-    FVector CameraLocation;
-    FRotator CameraRotation;
-    PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
-
-    // 🔥 카메라 조준선 (Line Trace)
-    FVector TraceStart = CameraLocation;
-    FVector TraceEnd = TraceStart + (CameraRotation.Vector() * 10000.0f);
-
-    FHitResult HitResult;
-    FCollisionQueryParams QueryParams;
-    QueryParams.AddIgnoredActor(this);
-
-    FVector TargetLocation = TraceEnd;
-    if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
-    {
-        TargetLocation = HitResult.ImpactPoint;
-    }
-
-    // 🔹 총구 위치에서 조준선 방향으로 대포 발사
-    FVector MuzzlePosition = MuzzleLocation->GetComponentLocation();
-    FVector FireDirection = (TargetLocation - MuzzlePosition).GetSafeNormal();
-
-    // 🔥 대포탄 생성
-    FRotator FireRotation = FireDirection.Rotation();
-    ACannonProjectile* Cannon = GetWorld()->SpawnActor<ACannonProjectile>(CannonProjectileClass, MuzzlePosition, FireRotation);
-
-    if (Cannon && Cannon->ProjectileMovement)
-    {
-        FVector VehicleVelocity = GetVehicleVelocity();
-        Cannon->ProjectileMovement->Velocity = FireDirection * Cannon->ProjectileMovement->InitialSpeed + VehicleVelocity;
-    }
-
-    PlayMuzzleFlash(CannonMuzzleFlashEffect);
-
-
-    // 대포 발사 사운드 재생
-    if (CannonFireSound)
-    {
-        UGameplayStatics::PlaySoundAtLocation(this, CannonFireSound, GetActorLocation());
-    }
-
-    // 대포 장전 시작
-    bIsCannonReloading = true;
-
-
-    //장전 시작 소리 재생
-    if (CannonReloadSound)
-    {
-        UGameplayStatics::PlaySoundAtLocation(this, CannonReloadSound, GetActorLocation());
-    }
-
-    UE_LOG(LogTemp, Warning, TEXT("대포 장전 시작 (%.1f초)"), CannonReloadTime);
-    GetWorld()->GetTimerManager().SetTimer(CannonReloadTimerHandle, this, &AJYP_Turret::ReloadCannon, CannonReloadTime, false);
-
-    // 🔹 캐논 UI 업데이트 (발사 후 장전 상태로 변경)
-    UpdateCannonUI();
-}
-
-// 대포 장전 완료
-void AJYP_Turret::ReloadCannon()
-{
-    bIsCannonReloading = false;
-    UE_LOG(LogTemp, Log, TEXT("대포 장전 완료"));
-
-    // 🔹 캐논 UI 업데이트 (장전 완료 후 "발사 가능" 표시)
-    UpdateCannonUI();
-}
-
-// 🔹 탄약 UI 업데이트
-void AJYP_Turret::UpdateAmmoUI()
-{
-    if (TurretHUD)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("🔫 UI 업데이트 실행 | 남은 탄약: %d | 장전 중: %s"),
-            CurrentBullets, bIsBulletReloading ? TEXT("True") : TEXT("False"));
-
-        TurretHUD->UpdateAmmoCount(CurrentBullets, bIsBulletReloading);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Error, TEXT("🚨 UpdateAmmoUI: TurretHUD가 NULL입니다! UI 업데이트 실패."));
-    }
-}
-
-// 🔹 캐논 UI 업데이트
-void AJYP_Turret::UpdateCannonUI()
-{
-    if (TurretHUD)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("🔫 캐논 UI 업데이트 실행 | 장전 중: %s"),
-            bIsCannonReloading ? TEXT("True") : TEXT("False"));
-
-        TurretHUD->UpdateCannonStatus(!bIsCannonReloading);
-    }
-    else
-    {
-        UE_LOG(LogTemp, Error, TEXT("🚨 UpdateCannonUI: TurretHUD가 NULL입니다! UI 업데이트 실패."));
-    }
-}
 
 void AJYP_Turret::SetupTurretHUD()
 {
@@ -585,8 +599,7 @@ void AJYP_Turret::SetupTurretHUD()
     UE_LOG(LogTemp, Warning, TEXT("✅ TurretHUD 위젯 생성 성공!"));
 
     // 🔹 UI 업데이트 (탄약 & 캐논 상태)
-    UpdateAmmoUI();
-    UpdateCannonUI();
+  
 
     bHasSetupHUD = true; // HUD 설정 완료
 }
