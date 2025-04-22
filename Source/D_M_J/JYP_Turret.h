@@ -6,10 +6,6 @@
 #include "NiagaraSystem.h"
 #include "Sound/SoundBase.h"
 #include "TurretHUD.h"
-
-class ABulletProjectile; // 🔹 총알 발사체 미리 선언
-class ACannonProjectile; // 🔹 캐논 발사체 미리 선언
-
 #include "JYP_Turret.generated.h"
 
 UCLASS()
@@ -47,26 +43,18 @@ public:
     /** ===================== 사운드 설정 ===================== */
 
     UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* BulletFireSound;
-
-    UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* CannonFireSound;
-
-    UPROPERTY(EditAnywhere, Category = "Sound")
     USoundBase* TurretMoveSound;
 
-    UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* BulletReloadSound;
 
+    // ✅ 레이저 루프 사운드 에셋
     UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* CannonReloadSound;
+    USoundBase* LaserLoopSound;
+
+    // ✅ 루프 사운드용 오디오 컴포넌트
+    UPROPERTY()
+    UAudioComponent* LaserSoundComponent;
 
     /** ===================== 🔥 머즐 플래시 효과 추가 ===================== */
-    UPROPERTY(EditAnywhere, Category = "Effects")
-    UParticleSystem* BulletMuzzleFlashEffect;
-
-    UPROPERTY(EditAnywhere, Category = "Effects")
-    UParticleSystem* CannonMuzzleFlashEffect;
 
     UPROPERTY(EditAnywhere, Category = "Effects")
     UNiagaraSystem* LaserMuzzleFlashEffect;
@@ -81,6 +69,11 @@ public:
     UPROPERTY(EditAnywhere, Category = "Laser")
     UNiagaraSystem* LaserImpactEffect;
 
+    //차징샷 발사 궤적 이펙트
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Effects")
+    UNiagaraSystem* ChargeShotTrailEffect;
+
+
 
     /** ===================== UI 시스템 ===================== */
 
@@ -93,8 +86,7 @@ public:
     UFUNCTION(BlueprintCallable, Category = "HUD")
     void SetupTurretHUD();
 
-    void UpdateAmmoUI();
-    void UpdateCannonUI();
+    void UpdateLaserUI();
 
     /** ===================== 터렛 회전 설정 ===================== */
 
@@ -121,68 +113,81 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Turret Control")
     void RotateTurret(float YawValue, float PitchValue);
 
-    UFUNCTION(BlueprintCallable, Category = "Fire Control")
-    void FireBullet();
+    /** ===================== 차징샷 설정 ===================== */
 
-    UFUNCTION(BlueprintCallable, Category = "Fire Control")
-    void FireCannon();
-
-    /** ===================== 발사체 설정 ===================== */
-
-    UPROPERTY(EditAnywhere, Category = "Fire Settings")
-    TSubclassOf<class ABulletProjectile> BulletProjectileClass;
-
-    UPROPERTY(EditAnywhere, Category = "Fire Settings")
-    TSubclassOf<class ACannonProjectile> CannonProjectileClass;
-
-    /** ===================== 발사 관련 변수 및 함수 ===================== */
-
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fire Settings")
-    float BulletFireRate = 0.2f;
-
-    bool bIsFiringBullet = false;
-
-    FTimerHandle BulletFireTimerHandle;
-
-    UFUNCTION(BlueprintCallable, Category = "Fire Control")
-    void StartFiringBullet();
-
-    UFUNCTION(BlueprintCallable, Category = "Fire Control")
-    void StopFiringBullet();
-
-    FVector GetVehicleVelocity(); // 차량 속도 가져오기
+    // 차징에 걸리는 시간 (예: 3초)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Charge Shot")
+    float ChargeTimeRequired = 1.5f;
+    //데미지
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Charge Shot")
+    float ChargeShotDamage = 100.0f;
 
 
-    /** ===================== 장전 관련 변수 및 함수 ===================== */
+    // 현재 차징된 시간 (내부 계산용)
+    float CurrentChargeTime = 0.0f;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ammo")
-    int32 CurrentBullets = 40;
+    // 차징 중 여부
+    bool bIsChargingShot = false;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Ammo")
-    bool bIsCannonReloading;
+    // 발사 조건 충족 여부 (3초 이상 충전 완료되었는가)
+    bool bIsChargeReady = false;
 
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Ammo")
-    bool bIsBulletReloading;
+    // 차징 진행 타이머 핸들
+    FTimerHandle ChargeShotTimerHandle;
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reload")
-    float BulletReloadTime = 5.0f;
+    /** ===================== 차징샷 함수 ===================== */
 
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reload")
-    float CannonReloadTime = 3.0f;
+    // 차징 시작 (버튼 누름)
+    UFUNCTION(BlueprintCallable, Category = "Charge Shot")
+    void StartChargingShot();
 
-    FTimerHandle BulletReloadTimerHandle;
-    FTimerHandle CannonReloadTimerHandle;
+    // 차징 중지 (버튼 뗌)
+    UFUNCTION(BlueprintCallable, Category = "Charge Shot")
+    void StopChargingShot();
 
-    UFUNCTION(BlueprintCallable, Category = "Reload")
-    void ReloadBullet();
+    // 실제 발사 처리
+    void FireChargeShot();
 
-    UFUNCTION(BlueprintCallable, Category = "Reload")
-    void ReloadCannon();
+    // 차징 시간 누적 처리 (타이머용 내부 함수)
+    void UpdateChargeShotProgress();
+
+
+    /** ===================== 차징샷 이펙트 ===================== */
+
+    // 발사 순간 피격 지점에서 터지는 이펙트 (Hit된 대상 위치에서 보여짐)
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Effects")
+    UNiagaraSystem* ChargeShotImpactEffect;
+
+    // 발사 순간 총구에서 나가는 이펙트 (Muzzle 위치에서 발생)
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Effects")
+    UNiagaraSystem* ChargeShotMuzzleEffect;
+
+    // 차징 중일 때 총구에서 지속적으로 보여줄 이펙트 (예: 에너지 모임 느낌)
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Effects")
+    UNiagaraSystem* ChargeChargingLoopEffect;
+
+    // 실제 Niagara 컴포넌트 (차징 루프용, 액터에 붙여서 활성/비활성함)
+    UPROPERTY()
+    UNiagaraComponent* ChargingLoopComponent;
+
+
+
+    /** ===================== 차징샷 사운드 ===================== */
+
+// 발사 시 효과음
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Sound")
+    USoundBase* ChargeShotFireSound;
+
+    // 기존 루프 사운드 삭제 (있어도 상관없지만 사용 안할거니까)
+    UPROPERTY(EditAnywhere, Category = "Charge Shot|Sound")
+    USoundBase* ChargeShotChargingSound; // ✅ 7초짜리 일회용 사운드
+
+    UPROPERTY()
+    UAudioComponent* ChargingSoundComponent; // ✅ 사운드 컨트롤용 컴포넌트
+
+
 
     bool bHasSetupHUD = false;
-
-
-
 
     /** ===================== 🔥 Niagara Laser System ===================== */
 
