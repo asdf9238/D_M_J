@@ -20,6 +20,12 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "Start Line")
     class UBoxComponent* CollisionBox;
 
+    // StartLine.h
+
+    UPROPERTY(EditAnywhere, Category = "Race")
+    float StartTime = 300.0f;  
+
+
     // 출발 시 타이머 시작
     UFUNCTION()
     void OnStartLineOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
