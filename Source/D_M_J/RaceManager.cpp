@@ -173,6 +173,6 @@ void ARaceManager::UpdateRaceHUD()
 
 void ARaceManager::AddScore(int32 Amount)
 {
-    CurrentScore += Amount;
-    UE_LOG(LogTemp, Log, TEXT("✅ 점수 추가됨: 현재 점수 = %d"), CurrentScore);
+    CurrentScore = Amount;
+    // UE_LOG(LogTemp, Log, TEXT("✅ 점수 추가됨: 현재 점수 = %d"), CurrentScore);
 }
