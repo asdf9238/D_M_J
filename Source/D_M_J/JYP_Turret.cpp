@@ -217,7 +217,7 @@ void AJYP_Turret::UpdateLaserBeam()
     if (!bIsFiringLaser || !LaserBeamComponent)
         return;
 
-    float Interval = GetWorld()->GetTimerManager().GetTimerRate(LaserUpdateTimer);
+    float Interval = GetWorld()->DeltaTimeSeconds;
     CurrentLaserEnergy -= LaserDrainRate * Interval;
 
     if (CurrentLaserEnergy <= 0.0f)
@@ -253,7 +253,7 @@ void AJYP_Turret::UpdateLaserBeam()
     {
         UGameplayStatics::ApplyDamage(
             HitResult.GetActor(),
-            0.5f,
+            5.0f,
             GetInstigatorController(),
             this,
             UDamageType::StaticClass()
@@ -377,7 +377,7 @@ void AJYP_Turret::StartChargingShot()
         ChargeShotTimerHandle,
         this,
         &AJYP_Turret::UpdateChargeShotProgress,
-        1.0f,
+        0.1f,
         true
     );
 }
