@@ -11,7 +11,7 @@ class D_M_J_API URaceHUDWidget : public UUserWidget
     GENERATED_BODY()
 
 public:
-    // ✅ 블루프린트에서 연결할 텍스트 변수 선언
+    // 하나씩 표시할 텍스트 위젯들
     UPROPERTY(meta = (BindWidget))
     UTextBlock* LapsRemainingText;
 
@@ -21,7 +21,7 @@ public:
     UPROPERTY(meta = (BindWidget))
     UTextBlock* TimeLeftText;
 
-    // ✅ UI 업데이트 함수 (C++ & 블루프린트에서 호출 가능)
+    // 전체 정보 업데이트용 함수
     UFUNCTION(BlueprintCallable, Category = "Race HUD")
-    void UpdateRaceHUD(int32 Laps, int32 Checkpoints, float Time);
+    void UpdateRaceHUD(int32 CurrentLap, int32 MaxLaps, int32 CurrentCheckpointIndex, int32 TotalCheckpoints, float Time);
 };

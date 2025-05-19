@@ -42,9 +42,7 @@ public:
 
     /** ===================== 사운드 설정 ===================== */
 
-    UPROPERTY(EditAnywhere, Category = "Sound")
-    USoundBase* TurretMoveSound;
-
+   
 
     // ✅ 레이저 루프 사운드 에셋
     UPROPERTY(EditAnywhere, Category = "Sound")
@@ -59,8 +57,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Effects")
     UNiagaraSystem* LaserMuzzleFlashEffect;
 
-    UPROPERTY()
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components")
     UNiagaraComponent* LaserMuzzleEffectComponent;
+
 
     void PlayMuzzleFlash(UParticleSystem* MuzzleEffect);
 
@@ -72,6 +71,11 @@ public:
     //차징샷 발사 궤적 이펙트
     UPROPERTY(EditAnywhere, Category = "Charge Shot|Effects")
     UNiagaraSystem* ChargeShotTrailEffect;
+
+    // 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Charge Shot|Components")
+    UNiagaraComponent* ChargeTrailComponent;
+
 
 
 
@@ -167,8 +171,9 @@ public:
     UNiagaraSystem* ChargeChargingLoopEffect;
 
     // 실제 Niagara 컴포넌트 (차징 루프용, 액터에 붙여서 활성/비활성함)
-    UPROPERTY()
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components")
     UNiagaraComponent* ChargingLoopComponent;
+
 
 
 
@@ -196,8 +201,9 @@ public:
     UNiagaraSystem* LaserBeamEffect;
 
     // 나이아가라 컴포넌트
-    UPROPERTY()
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Components")
     UNiagaraComponent* LaserBeamComponent;
+
 
     // 최대 사거리
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
@@ -211,7 +217,7 @@ public:
     float CurrentLaserEnergy;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
-    float LaserDrainRate = 1.0f;
+    float LaserDrainRate = 3.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Laser")
     float LaserRechargeRate = 2.5f;
@@ -231,4 +237,15 @@ public:
 
     void UpdateLaserBeam();
     void RechargeLaser();
+
+    // 에너지 UI 최적화를 위한 내부 값
+    float LastLaserUIValue = -1.0f;
+
+    // HUD용으로 2P 컨트롤러 캐싱
+    APlayerController* CachedController2P = nullptr;
+
+    //차징샷 트레일 이펙트가 계속 남아서 꺼줄 타이머핸들
+    FTimerHandle ChargeTrailDeactivateTimer;
+
+
 };

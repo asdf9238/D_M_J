@@ -51,6 +51,22 @@ public:
     UPROPERTY(EditAnywhere, Category = "UI")
     TSubclassOf<UUserWidget> RaceResultWidgetClass;
 
+    // 점수 관련 변수 추가
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Race")
+    int32 ScorePerLap = 300;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Race")
+    int32 CurrentScore = 0;
+
+    // 점수 증가 함수
+    UFUNCTION(BlueprintCallable, Category = "Race")
+    void AddScore(int32 Amount);
+
+    // 점수 읽기 함수 (친구 블루프린트에서 사용)
+    UFUNCTION(BlueprintCallable, Category = "Race")
+    int32 GetCurrentScore() const { return CurrentScore; }
+
+
 
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Race")

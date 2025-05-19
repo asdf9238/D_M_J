@@ -1,26 +1,32 @@
 #include "RaceHUDWidget.h"
-#include "Kismet/GameplayStatics.h"
 
-
-void URaceHUDWidget::UpdateRaceHUD(int32 Laps, int32 Checkpoints, float Time)
+void URaceHUDWidget::UpdateRaceHUD(int32 CurrentLap, int32 MaxLaps, int32 CurrentCheckpointIndex, int32 TotalCheckpoints, float Time)
 {
     if (LapsRemainingText)
     {
-        LapsRemainingText->SetText(FText::FromString(FString::Printf(TEXT("Laps Remaining: %d"), Laps)));
+        LapsRemainingText->SetText(FText::FromString(FString::Printf(TEXT("%d/%d Laps"), CurrentLap, MaxLaps)));
     }
 
     if (CheckpointsRemainingText)
     {
-        CheckpointsRemainingText->SetText(FText::FromString(FString::Printf(TEXT("Checkpoints Remaining: %d"), Checkpoints)));
+        CheckpointsRemainingText->SetText(FText::FromString(FString::Printf(TEXT("%d/%d Checkpoints"), CurrentCheckpointIndex, TotalCheckpoints)));
     }
 
-    if (Time > 0.0f)
+    if (TimeLeftText)
     {
-        TimeLeftText->SetText(FText::FromString(FString::Printf(TEXT("Time Left: %.1f"), Time)));
-    }
-    else
-    {
-        TimeLeftText->SetText(FText::FromString(TEXT("cross the start line.")));  // 또는 그냥 ""
+        if (Time > 0.0f)
+        {
+            int32 TotalSeconds = FMath::Max(0, FMath::FloorToInt(Time));
+            int32 Minutes = TotalSeconds / 60;
+            int32 Seconds = TotalSeconds % 60;
+
+            FString TimeStr = FString::Printf(TEXT("%02d:%02d Time"), Minutes, Seconds);
+            TimeLeftText->SetText(FText::FromString(TimeStr));
+        }
+        else
+        {
+            TimeLeftText->SetText(FText::FromString(TEXT("--:-- Time"))); // ✅ 플레이스홀더
+        }
     }
 
 }

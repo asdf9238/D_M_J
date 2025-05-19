@@ -28,6 +28,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Checkpoint")
     int32 CheckpointID;
 
+    UPROPERTY()
+    class ARaceManager* CachedRaceManager;
+
     UFUNCTION()
     void OnCheckpointOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);

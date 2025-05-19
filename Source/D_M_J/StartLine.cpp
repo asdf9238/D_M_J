@@ -20,6 +20,19 @@ AStartLine::AStartLine()
 void AStartLine::BeginPlay()
 {
     Super::BeginPlay();
+
+    CachedRaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
+
+    if (!CachedRaceManager)
+    {
+        UE_LOG(LogTemp, Error, TEXT("❌ RaceManager를 찾을 수 없습니다!"));
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("✅ StartLine에서 RaceManager 찾음!"));
+    }
+
+
 }
 
 // StartLine.cpp
@@ -32,11 +45,15 @@ void AStartLine::OnStartLineOverlap(UPrimitiveComponent* OverlappedComponent, AA
     APawn* PlayerPawn = Cast<APawn>(OtherActor);
     if (PlayerPawn && PlayerPawn->GetController<APlayerController>())
     {
-        ARaceManager* RaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
-        if (RaceManager && !RaceManager->RaceStarted)
+        if (!CachedRaceManager)
         {
-            // ✅ 여기에서 StartTime을 넘겨줌
-            RaceManager->StartRace();
+            UE_LOG(LogTemp, Error, TEXT("🚨 StartLine: RaceManager가 비어 있음!"));
+            return;
+        }
+
+        if (!CachedRaceManager->RaceStarted)
+        {
+            CachedRaceManager->StartRace();
         }
     }
 }

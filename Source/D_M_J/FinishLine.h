@@ -20,6 +20,9 @@ public:
     UPROPERTY(VisibleAnywhere, Category = "Finish Line")
     class UBoxComponent* CollisionBox;
 
+    UPROPERTY()
+    class ARaceManager* CachedRaceManager;
+
     // 피니시 라인 통과 처리
     UFUNCTION()
     void OnFinishLineOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

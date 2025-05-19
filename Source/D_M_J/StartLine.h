@@ -25,6 +25,9 @@ public:
     UPROPERTY(EditAnywhere, Category = "Race")
     float StartTime = 300.0f;  
 
+    UPROPERTY()
+    class ARaceManager* CachedRaceManager;
+
 
     // 출발 시 타이머 시작
     UFUNCTION()

@@ -23,6 +23,18 @@ AFinishLine::AFinishLine()
 void AFinishLine::BeginPlay()
 {
     Super::BeginPlay();
+
+    CachedRaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
+
+    if (!CachedRaceManager)
+    {
+        UE_LOG(LogTemp, Error, TEXT("❌ FinishLine: RaceManager를 찾을 수 없습니다!"));
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("✅ FinishLine에서 RaceManager 찾음!"));
+    }
+
 }
 
 void AFinishLine::OnFinishLineOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
@@ -33,39 +45,44 @@ void AFinishLine::OnFinishLineOverlap(UPrimitiveComponent* OverlappedComponent, 
     APawn* PlayerPawn = Cast<APawn>(OtherActor);
     if (PlayerPawn && PlayerPawn->GetController<APlayerController>())
     {
-        ARaceManager* RaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
-        if (RaceManager)
+        if (!CachedRaceManager)
         {
-            if (RaceManager->CurrentCheckpointIndex < RaceManager->RaceCheckpoints.Num())
-            {
-                UE_LOG(LogTemp, Warning, TEXT("🚨 부정행위 감지! 모든 체크포인트를 지나지 않음!"));
-                return;
-            }
+            UE_LOG(LogTemp, Error, TEXT("🚨 FinishLine: RaceManager가 비어 있음!"));
+            return;
+        }
 
-            RaceManager->CurrentLap++;
+        // 기존 코드와 동일하게 CachedRaceManager 사용
+        if (CachedRaceManager->CurrentCheckpointIndex < CachedRaceManager->RaceCheckpoints.Num())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("🚨 부정행위 감지! 모든 체크포인트를 지나지 않음!"));
+            return;
+        }
 
-            if (RaceManager->CurrentLap >= RaceManager->MaxLaps)
-            {
-                RaceManager->FinishRace(true);
-                UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 클리어!"));
-            }
-            else
-            {
-                RaceManager->CurrentCheckpointIndex = 0;
+        CachedRaceManager->CurrentLap++;
 
-                // ✅ 새로운 랩 시작 시 모든 체크포인트 다시 보이기
-                for (AActor* Actor : RaceManager->RaceCheckpoints)
+        //점수 증가
+        CachedRaceManager->AddScore(CachedRaceManager->ScorePerLap);
+
+        if (CachedRaceManager->CurrentLap >= CachedRaceManager->MaxLaps)
+        {
+            CachedRaceManager->FinishRace(true);
+            UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 클리어!"));
+        }
+        else
+        {
+            CachedRaceManager->CurrentCheckpointIndex = 0;
+
+            for (AActor* Actor : CachedRaceManager->RaceCheckpoints)
+            {
+                ARaceCheckpoint* Checkpoint = Cast<ARaceCheckpoint>(Actor);
+                if (Checkpoint)
                 {
-                    ARaceCheckpoint* Checkpoint = Cast<ARaceCheckpoint>(Actor);
-                    if (Checkpoint)
-                    {
-                        Checkpoint->ShowCheckpoint();
-                    }
+                    Checkpoint->ShowCheckpoint();
                 }
-
-                RaceManager->UpdateRaceHUD();
-                UE_LOG(LogTemp, Warning, TEXT("🏁 랩 %d 완료!"), RaceManager->CurrentLap);
             }
+
+            CachedRaceManager->UpdateRaceHUD();
+            UE_LOG(LogTemp, Warning, TEXT("🏁 랩 %d 완료!"), CachedRaceManager->CurrentLap);
         }
     }
 }

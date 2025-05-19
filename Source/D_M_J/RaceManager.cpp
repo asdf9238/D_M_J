@@ -40,13 +40,13 @@ void ARaceManager::BeginPlay()
     }
 
     // ✅ UI 생성 (이전 코드와 동일)
-    if (RaceHUDClass)
+    if (RaceHUDClass && !RaceHUD)
     {
-        UUserWidget* HUDWidget = CreateWidget<UUserWidget>(GetWorld(), RaceHUDClass);
-        if (HUDWidget)
+        RaceHUD = CreateWidget<URaceHUDWidget>(GetWorld(), RaceHUDClass);
+        if (RaceHUD)
         {
-            HUDWidget->AddToViewport();
-            RaceHUD = Cast<URaceHUDWidget>(HUDWidget);
+            RaceHUD->AddToViewport();
+            RaceHUD->SetVisibility(ESlateVisibility::Visible); // ✅ 항상 보이게 바꿈
         }
     }
 }
@@ -82,6 +82,8 @@ void ARaceManager::StartRace()
         CurrentLap = 0;
         CurrentCheckpointIndex = 0;
 
+      
+
         UpdateRaceHUD();
         UE_LOG(LogTemp, Warning, TEXT("🚦 레이스 시작! 시간: %.1f"), RemainingTime);
     }
@@ -96,8 +98,7 @@ void ARaceManager::FinishRace(bool bClear)
     // ✅ HUD 제거
     if (RaceHUD)
     {
-        RaceHUD->RemoveFromParent(); // ← 이 한 줄이면 게임 UI 사라짐!
-        RaceHUD = nullptr; // 혹시라도 재사용 방지
+        RaceHUD->SetVisibility(ESlateVisibility::Hidden);
     }
 
     //  결과 위젯 하나만 생성
@@ -153,7 +154,25 @@ void ARaceManager::UpdateRaceHUD()
 {
     if (RaceHUD)
     {
-        int32 CheckpointsLeft = RaceCheckpoints.Num() - CurrentCheckpointIndex;
-        RaceHUD->UpdateRaceHUD(MaxLaps - CurrentLap, CheckpointsLeft, RemainingTime);
+        int32 TotalCheckpoints = RaceCheckpoints.Num();
+        int32 CurrentCheckpoint = FMath::Clamp(CurrentCheckpointIndex, 0, TotalCheckpoints);
+
+        // 레이스HUD currentlap 이랑 겹침지역 변수 이름을 다르게 해서 충돌 제거
+        int32 DisplayedLap = FMath::Clamp(CurrentLap + 1, 1, MaxLaps);
+
+        RaceHUD->UpdateRaceHUD(
+            DisplayedLap,
+            MaxLaps,
+            CurrentCheckpoint,
+            TotalCheckpoints,
+            RemainingTime
+        );
     }
+}
+
+
+void ARaceManager::AddScore(int32 Amount)
+{
+    CurrentScore += Amount;
+    UE_LOG(LogTemp, Log, TEXT("✅ 점수 추가됨: 현재 점수 = %d"), CurrentScore);
 }

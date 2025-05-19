@@ -47,6 +47,11 @@ AJYP_Turret::AJYP_Turret()
     ChargingLoopComponent->SetupAttachment(MuzzleLocation);
     ChargingLoopComponent->SetAutoActivate(false);
 
+    //차징 트레일 이펙트 컴포넌트
+    ChargeTrailComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("ChargeTrailComponent"));
+    ChargeTrailComponent->SetupAttachment(MuzzleLocation);
+    ChargeTrailComponent->SetAutoActivate(false);
+
     // 차징 사운드 컴포넌트
     ChargingSoundComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("ChargingSoundComponent"));
     ChargingSoundComponent->SetupAttachment(MuzzleLocation);
@@ -81,13 +86,6 @@ void AJYP_Turret::BeginPlay()
         }
     }
 
-    // 머즐 이펙트 시스템 지정 (런타임에 설정해도 됨)
-    if (LaserMuzzleFlashEffect)
-    {
-        LaserMuzzleEffectComponent->SetAsset(LaserMuzzleFlashEffect);
-    }
-
-
 
   
     CurrentLaserEnergy = MaxLaserEnergy;
@@ -108,15 +106,15 @@ void AJYP_Turret::Tick(float DeltaTime)
     // 🔹 2P 컨트롤러가 아직 없고, HUD 설정이 안 되어 있다면 계속 확인
     if (!bHasSetupHUD)
     {
-        APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
+        // ✅ 2P 컨트롤러를 한 번만 가져와서 저장
+        CachedController2P = UGameplayStatics::GetPlayerController(this, 1);
 
-        if (PlayerController2P) // 2P 컨트롤러가 감지되었으면 HUD 설정
+        if (CachedController2P)
         {
             SetupTurretHUD();
-            bHasSetupHUD = true; // 한 번만 실행되도록 설정
+            bHasSetupHUD = true;
         }
     }
-
 
     
 }
@@ -132,11 +130,7 @@ void AJYP_Turret::RotateTurret(float YawValue, float PitchValue)
             MinYawRotation, MaxYawRotation);
         BaseMesh->SetRelativeRotation(NewRotation);
 
-        // 터렛 이동 사운드 재생
-        if (TurretMoveSound)
-        {
-            UGameplayStatics::PlaySoundAtLocation(this, TurretMoveSound, GetActorLocation());
-        }
+   
     }
 
     // 상하(Pitch) 회전 처리
@@ -186,7 +180,7 @@ void AJYP_Turret::StartLaserBeam()
 
 
     // 메인 레이저 빔 시작
-    LaserBeamComponent->SetAsset(LaserBeamEffect);
+   
     LaserBeamComponent->Activate(true);
 
     // ✅ 머즐 플래시 시작
@@ -199,7 +193,7 @@ void AJYP_Turret::StartLaserBeam()
         LaserUpdateTimer,
         this,
         &AJYP_Turret::UpdateLaserBeam,
-        0.01f,
+        0.1f,
         true
     );
 
@@ -218,13 +212,14 @@ void AJYP_Turret::UpdateLaserUI()
     }
 }
 
-// 🔄 레이저 위치 업데이트 + 에너지 소모
 void AJYP_Turret::UpdateLaserBeam()
 {
     if (!bIsFiringLaser || !LaserBeamComponent)
         return;
 
-    CurrentLaserEnergy -= LaserDrainRate * 0.01f;
+    float Interval = GetWorld()->GetTimerManager().GetTimerRate(LaserUpdateTimer);
+    CurrentLaserEnergy -= LaserDrainRate * Interval;
+
     if (CurrentLaserEnergy <= 0.0f)
     {
         CurrentLaserEnergy = 0.0f;
@@ -258,15 +253,13 @@ void AJYP_Turret::UpdateLaserBeam()
     {
         UGameplayStatics::ApplyDamage(
             HitResult.GetActor(),
-            0.5f, // 데미지 수치 조절 가능
-            GetInstigatorController(), // 공격자 (보통 플레이어)
-            this, // 데미지 유발자
+            0.5f,
+            GetInstigatorController(),
+            this,
             UDamageType::StaticClass()
         );
     }
 
-
-    // ✅ 피격 이펙트 생성
     if (bHit && LaserImpactEffect)
     {
         UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -277,9 +270,14 @@ void AJYP_Turret::UpdateLaserBeam()
         );
     }
 
-    // ✅ 이게 꼭 있어야 UI에 값 전달됨!
-    UpdateLaserUI();
+    // ✅ 수정된 부분: 에너지가 변경됐을 때만 UI 갱신
+    if (!FMath::IsNearlyEqual(CurrentLaserEnergy, LastLaserUIValue, 0.01f))
+    {
+        UpdateLaserUI();
+        LastLaserUIValue = CurrentLaserEnergy;
+    }
 }
+
 
 
 
@@ -343,7 +341,12 @@ void AJYP_Turret::RechargeLaser()
         bIsLaserRecharging = false;
     }
 
-    UpdateLaserUI();
+    // ✅ 값이 변한 경우에만 UI 업데이트
+    if (!FMath::IsNearlyEqual(CurrentLaserEnergy, LastLaserUIValue, 0.01f))
+    {
+        UpdateLaserUI();
+        LastLaserUIValue = CurrentLaserEnergy;
+    }
 }
 
 void AJYP_Turret::StartChargingShot()
@@ -358,7 +361,7 @@ void AJYP_Turret::StartChargingShot()
     // ✅ 차징 이펙트
     if (ChargingLoopComponent && ChargeChargingLoopEffect)
     {
-        ChargingLoopComponent->SetAsset(ChargeChargingLoopEffect);
+        
         ChargingLoopComponent->Activate(true);
     }
 
@@ -374,7 +377,7 @@ void AJYP_Turret::StartChargingShot()
         ChargeShotTimerHandle,
         this,
         &AJYP_Turret::UpdateChargeShotProgress,
-        0.1f,
+        1.0f,
         true
     );
 }
@@ -459,7 +462,7 @@ void AJYP_Turret::FireChargeShot()
     if (!PlayerController || !MuzzleLocation)
         return;
 
-    // 카메라 기준으로 라인트레이스 방향 계산
+    // 🔹 카메라 기준 라인트레이스 방향 계산
     FVector CameraLocation;
     FRotator CameraRotation;
     PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
@@ -471,27 +474,48 @@ void AJYP_Turret::FireChargeShot()
     FCollisionQueryParams Params;
     Params.AddIgnoredActor(this);
 
-    // 라인트레이스 실행
+    // 🔹 라인트레이스 실행
     bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params);
 
-    if (ChargeShotTrailEffect && MuzzleLocation)
+    // 🔹 Trail 이펙트 (미리 만든 컴포넌트 사용)
+    if (ChargeTrailComponent && MuzzleLocation)
     {
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
-            GetWorld(),
-            ChargeShotTrailEffect,
-            MuzzleLocation->GetComponentLocation(),
-            MuzzleLocation->GetComponentRotation()
+        FVector Start = MuzzleLocation->GetComponentLocation();
+        FVector End = bHit ? Hit.ImpactPoint : Start + CameraRotation.Vector() * 10000.0f;
+
+        // 위치 및 방향 설정
+        ChargeTrailComponent->SetWorldLocation(Start);
+        ChargeTrailComponent->SetWorldRotation((End - Start).Rotation());
+
+        // Niagara User Parameter 설정
+        ChargeTrailComponent->SetNiagaraVariableVec3(TEXT("User.start"), Start);
+        ChargeTrailComponent->SetNiagaraVariableVec3(TEXT("User.end"), End);
+
+        // 이펙트 재생
+        ChargeTrailComponent->Activate(true);
+
+        // ✅ 일정 시간 후 자동으로 이펙트 꺼주는 타이머
+        GetWorld()->GetTimerManager().SetTimer(
+            ChargeTrailDeactivateTimer,
+            [this]()
+            {
+                if (ChargeTrailComponent)
+                {
+                    ChargeTrailComponent->Deactivate();
+                }
+            },
+            0.5f, // 이펙트가 몇 초간 보일지 설정 (너 이펙트 길이에 맞게 조절)
+            false // 반복 아님
         );
     }
 
-
-    // 발사 사운드 재생
+    // 🔹 발사 사운드
     if (ChargeShotFireSound)
     {
         UGameplayStatics::PlaySoundAtLocation(this, ChargeShotFireSound, GetActorLocation());
     }
 
-    // 총구 이펙트 재생
+    // 🔹 총구 이펙트 재생
     if (ChargeShotMuzzleEffect && MuzzleLocation)
     {
         UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -502,41 +526,10 @@ void AJYP_Turret::FireChargeShot()
         );
     }
 
-    // 🔥 여기서 궤적 이펙트 소환
-    if (ChargeShotTrailEffect && MuzzleLocation)
-    {
-        FVector Start = MuzzleLocation->GetComponentLocation();
-        FVector End;
-
-        if (bHit)
-        {
-            End = Hit.ImpactPoint;
-        }
-        else
-        {
-            End = Start + CameraRotation.Vector() * 10000.0f; // 뚫고 나가는 느낌
-        }
-
-        UNiagaraComponent* TrailFX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
-            GetWorld(),
-            ChargeShotTrailEffect,
-            Start,
-            (End - Start).Rotation()
-        );
-
-        if (TrailFX)
-        {
-            TrailFX->SetNiagaraVariableVec3(TEXT("User.start"), Start);
-            TrailFX->SetNiagaraVariableVec3(TEXT("User.end"), End);
-        }
-    }
-
-
-
-    // 타겟에 적중했을 경우 처리
+    // 🔹 적중 시 처리
     if (bHit && Hit.GetActor())
     {
-        // 피격 지점 이펙트 재생
+        // 💥 피격 이펙트 재생
         if (ChargeShotImpactEffect)
         {
             UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -547,10 +540,10 @@ void AJYP_Turret::FireChargeShot()
             );
         }
 
-        // 데미지 적용
+        // 💥 데미지 적용
         UGameplayStatics::ApplyDamage(
             Hit.GetActor(),
-            ChargeShotDamage, // 차징샷 데미지 수치 블루프린트에서 수정
+            ChargeShotDamage, // 블루프린트에서 설정된 데미지
             GetInstigatorController(),
             this,
             UDamageType::StaticClass()
@@ -560,16 +553,17 @@ void AJYP_Turret::FireChargeShot()
 
 
 
+
 void AJYP_Turret::SetupTurretHUD()
 {
     if (bHasSetupHUD) return; // 이미 실행되었으면 중복 실행 방지
 
-    APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
-    if (!PlayerController2P)
+    if (!CachedController2P)
     {
-        UE_LOG(LogTemp, Error, TEXT("🚨 2P 컨트롤러를 찾을 수 없습니다!"));
+        UE_LOG(LogTemp, Error, TEXT("🚨 CachedController2P가 NULL입니다."));
         return;
     }
+
 
     if (!TurretHUDClass)
     {
@@ -585,7 +579,7 @@ void AJYP_Turret::SetupTurretHUD()
     }
 
     // 🔹 UI 생성
-    TurretHUD = CreateWidget<UTurretHUD>(PlayerController2P, TurretHUDClass);
+    TurretHUD = CreateWidget<UTurretHUD>(CachedController2P, TurretHUDClass);
 
     if (!TurretHUD)
     {

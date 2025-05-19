@@ -26,6 +26,18 @@ ARaceCheckpoint::ARaceCheckpoint()
 void ARaceCheckpoint::BeginPlay()
 {
     Super::BeginPlay();
+
+    CachedRaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
+
+    if (!CachedRaceManager)
+    {
+        UE_LOG(LogTemp, Error, TEXT("❌ RaceManager를 찾을 수 없습니다!"));
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("✅ RaceManager 찾음!"));
+    }
+
 }
 
 // ✅ 체크포인트 메시 숨기기
@@ -50,13 +62,16 @@ void ARaceCheckpoint::OnCheckpointOverlap(UPrimitiveComponent* OverlappedCompone
     {
         ARaceManager* RaceManager = Cast<ARaceManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ARaceManager::StaticClass()));
 
-        if (RaceManager)
+        if (!CachedRaceManager)
         {
-            if (RaceManager->IsCheckpointValid(CheckpointID))
-            {
-                HideCheckpoint();  // ✅ 체크포인트를 통과하면 메시 숨기기
-                RaceManager->UpdateRaceHUD();
-            }
+            UE_LOG(LogTemp, Error, TEXT("🚨 RaceManager가 비어 있음!"));
+            return;
+        }
+
+        if (CachedRaceManager->IsCheckpointValid(CheckpointID))
+        {
+            HideCheckpoint();
+            CachedRaceManager->UpdateRaceHUD();
         }
     }
 }
