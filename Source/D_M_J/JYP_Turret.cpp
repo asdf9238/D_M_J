@@ -251,14 +251,21 @@ void AJYP_Turret::UpdateLaserBeam()
 
     if (bHit && HitResult.GetActor())
     {
-        UGameplayStatics::ApplyDamage(
-            HitResult.GetActor(),
-            5.0f,
-            GetInstigatorController(),
-            this,
-            UDamageType::StaticClass()
-        );
+        AActor* HitActor = HitResult.GetActor();
+
+        // 🚫 "PlayerVehicle" 태그를 가진 액터는 데미지 제외
+        if (!HitActor->ActorHasTag("player"))
+        {
+            UGameplayStatics::ApplyDamage(
+                HitActor,
+                5.0f,
+                GetInstigatorController(),
+                this,
+                UDamageType::StaticClass()
+            );
+        }
     }
+
 
     if (bHit && LaserImpactEffect)
     {
@@ -529,7 +536,9 @@ void AJYP_Turret::FireChargeShot()
     // 🔹 적중 시 처리
     if (bHit && Hit.GetActor())
     {
-        // 💥 피격 이펙트 재생
+        AActor* HitActor = Hit.GetActor();
+
+        // 피격 이펙트 재생
         if (ChargeShotImpactEffect)
         {
             UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -540,15 +549,19 @@ void AJYP_Turret::FireChargeShot()
             );
         }
 
-        // 💥 데미지 적용
-        UGameplayStatics::ApplyDamage(
-            Hit.GetActor(),
-            ChargeShotDamage, // 블루프린트에서 설정된 데미지
-            GetInstigatorController(),
-            this,
-            UDamageType::StaticClass()
-        );
+        // 🚫 "PlayerVehicle" 태그를 가진 액터는 데미지 제외
+        if (!HitActor->ActorHasTag("player"))
+        {
+            UGameplayStatics::ApplyDamage(
+                HitActor,
+                ChargeShotDamage,
+                GetInstigatorController(),
+                this,
+                UDamageType::StaticClass()
+            );
+        }
     }
+
 }
 
 
