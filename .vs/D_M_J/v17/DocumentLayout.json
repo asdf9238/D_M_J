@@ -1,18 +1,14 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\",
+  "WorkspaceRootPath": "C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Source\\D_M_J\\JYP_Turret.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{57FCF5C6-0C86-36A2-90E8-7AAB8FFA2F29}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{57FCF5C6-0C86-36A2-90E8-7AAB8FFA2F29}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|solutionrelative:Source\\D_M_J\\JYP_Turret.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Source\\D_M_J\\JYP_Turret.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\TurretHUD.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Source\\D_M_J\\TurretHUD.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{57FCF5C6-0C86-36A2-90E8-7AAB8FFA2F29}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{57FCF5C6-0C86-36A2-90E8-7AAB8FFA2F29}|Intermediate\\ProjectFiles\\D_M_J.vcxproj|solutionrelative:Source\\D_M_J\\JYP_Turret.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,45 +18,36 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "JYP_Turret.h",
-              "DocumentMoniker": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.h",
-              "RelativeDocumentMoniker": "Source\\D_M_J\\JYP_Turret.h",
-              "ToolTip": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.h",
-              "RelativeToolTip": "Source\\D_M_J\\JYP_Turret.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAPQAAAApAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2025-05-22T06:22:15.802Z",
-              "EditorCaption": ""
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "JYP_Turret.cpp",
-              "DocumentMoniker": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp",
-              "RelativeDocumentMoniker": "Source\\D_M_J\\JYP_Turret.cpp",
-              "ToolTip": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp",
-              "RelativeToolTip": "Source\\D_M_J\\JYP_Turret.cpp",
-              "ViewState": "AgIAAEUAAAAAAAAAAAAAAEYAAAApAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2025-05-22T06:21:37.133Z",
+              "Title": "JYP_Turret.h",
+              "DocumentMoniker": "C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.h",
+              "RelativeDocumentMoniker": "Source\\D_M_J\\JYP_Turret.h",
+              "ToolTip": "C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.h",
+              "RelativeToolTip": "Source\\D_M_J\\JYP_Turret.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAKoAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-07-17T10:33:21.399Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "TurretHUD.h",
-              "DocumentMoniker": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\TurretHUD.h",
-              "RelativeDocumentMoniker": "Source\\D_M_J\\TurretHUD.h",
-              "ToolTip": "C:\\Users\\user\\Documents\\Unreal Projects\\D_M_J\\Source\\D_M_J\\TurretHUD.h",
-              "RelativeToolTip": "Source\\D_M_J\\TurretHUD.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2025-05-22T06:21:17.636Z",
+              "DocumentIndex": 0,
+              "Title": "JYP_Turret.cpp",
+              "DocumentMoniker": "C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp",
+              "RelativeDocumentMoniker": "Source\\D_M_J\\JYP_Turret.cpp",
+              "ToolTip": "C:\\Users\\junyeong\\Desktop\\DMJ_play\\D_M_J\\Source\\D_M_J\\JYP_Turret.cpp",
+              "RelativeToolTip": "Source\\D_M_J\\JYP_Turret.cpp",
+              "ViewState": "AgIAAK4AAAAAAAAAAAAAAHcCAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-07-17T10:33:23.331Z",
               "EditorCaption": ""
             }
           ]

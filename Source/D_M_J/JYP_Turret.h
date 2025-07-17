@@ -42,7 +42,7 @@ public:
 
     /** ===================== 사운드 설정 ===================== */
 
-   
+
 
     // ✅ 레이저 루프 사운드 에셋
     UPROPERTY(EditAnywhere, Category = "Sound")
@@ -246,6 +246,9 @@ public:
 
     //차징샷 트레일 이펙트가 계속 남아서 꺼줄 타이머핸들
     FTimerHandle ChargeTrailDeactivateTimer;
+
+    /** BP_GI의 DualMode 여부 리플렉션으로 가져오기 */
+    bool IsDualModeActive() const;
 
 
 };

@@ -2,6 +2,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameplayLoggerSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "Components/AudioComponent.h"
 #include "DrawDebugHelpers.h"
@@ -64,30 +65,7 @@ void AJYP_Turret::BeginPlay()
 {
     Super::BeginPlay();
 
-    // 🔹 UI 생성 및 설정
-    SetupTurretHUD();
 
-    // 🔹 2P 컨트롤러 가져오기
-    APlayerController* PlayerController2P = UGameplayStatics::GetPlayerController(this, 1);
-
-    if (PlayerController2P && TurretHUDClass)
-    {
-        if (TurretHUD) // 기존 UI가 있으면 삭제
-        {
-            TurretHUD->RemoveFromParent();
-            TurretHUD = nullptr;
-        }
-
-        TurretHUD = CreateWidget<UTurretHUD>(PlayerController2P, TurretHUDClass);
-        if (TurretHUD)
-        {
-            TurretHUD->AddToViewport(); // 🔹 UI를 화면에 추가
-          
-        }
-    }
-
-
-  
     CurrentLaserEnergy = MaxLaserEnergy;
 
     // ✅ 루프 사운드 에셋 연결
@@ -103,20 +81,31 @@ void AJYP_Turret::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // 🔹 2P 컨트롤러가 아직 없고, HUD 설정이 안 되어 있다면 계속 확인
-    if (!bHasSetupHUD)
+    // 🚀 Logger에 레이저 쏜 시간 기록
+    if (bIsFiringLaser)
     {
-        // ✅ 2P 컨트롤러를 한 번만 가져와서 저장
-        CachedController2P = UGameplayStatics::GetPlayerController(this, 1);
-
-        if (CachedController2P)
+        if (UGameInstance* GameInstance = GetGameInstance())
         {
-            SetupTurretHUD();
-            bHasSetupHUD = true;
+            if (auto* Logger = GameInstance->GetSubsystem<UGameplayLoggerSubsystem>())
+            {
+                Logger->AddLaserTime(DeltaTime);
+            }
         }
     }
 
-    
+    if (bIsChargingShot)
+    {
+        // ⏱ 충전 시간 누적 로그
+        if (UGameInstance* GameInstance = GetGameInstance())
+        {
+            if (auto* Logger = GameInstance->GetSubsystem<UGameplayLoggerSubsystem>())
+            {
+                Logger->AddChargeHoldingTime(DeltaTime);
+            }
+        }
+    }
+
+
 }
 
 // 터렛 회전 (Yaw: 좌우, Pitch: 상하)
@@ -130,7 +119,7 @@ void AJYP_Turret::RotateTurret(float YawValue, float PitchValue)
             MinYawRotation, MaxYawRotation);
         BaseMesh->SetRelativeRotation(NewRotation);
 
-   
+
     }
 
     // 상하(Pitch) 회전 처리
@@ -180,7 +169,7 @@ void AJYP_Turret::StartLaserBeam()
 
 
     // 메인 레이저 빔 시작
-   
+
     LaserBeamComponent->Activate(true);
 
     // ✅ 머즐 플래시 시작
@@ -214,10 +203,14 @@ void AJYP_Turret::UpdateLaserUI()
 
 void AJYP_Turret::UpdateLaserBeam()
 {
+    float Interval = GetWorld()->DeltaTimeSeconds;
+
+
+
+
     if (!bIsFiringLaser || !LaserBeamComponent)
         return;
 
-    float Interval = GetWorld()->DeltaTimeSeconds;
     CurrentLaserEnergy -= LaserDrainRate * Interval;
 
     if (CurrentLaserEnergy <= 0.0f)
@@ -256,16 +249,26 @@ void AJYP_Turret::UpdateLaserBeam()
         // 🚫 "PlayerVehicle" 태그를 가진 액터는 데미지 제외
         if (!HitActor->ActorHasTag("player"))
         {
+            const float DamageAmount = 5.0f;
+
             UGameplayStatics::ApplyDamage(
                 HitActor,
-                5.0f,
+                DamageAmount,
                 GetInstigatorController(),
                 this,
                 UDamageType::StaticClass()
             );
-        }
-    }
 
+            if (UGameInstance* GameInstance = GetGameInstance())
+            {
+                if (auto* Logger = GameInstance->GetSubsystem<UGameplayLoggerSubsystem>())
+                {
+                    Logger->AddDamage(DamageAmount);
+                }
+            }
+        }
+
+    }
 
     if (bHit && LaserImpactEffect)
     {
@@ -368,7 +371,7 @@ void AJYP_Turret::StartChargingShot()
     // ✅ 차징 이펙트
     if (ChargingLoopComponent && ChargeChargingLoopEffect)
     {
-        
+
         ChargingLoopComponent->Activate(true);
     }
 
@@ -409,7 +412,7 @@ void AJYP_Turret::UpdateChargeShotProgress()
         TurretHUD->UpdateChargeProgress(CurrentChargeTime, ChargeTimeRequired);
     }
 
-   
+
 
 
 }
@@ -465,7 +468,11 @@ void AJYP_Turret::StopChargingShot()
 // 차징샷 발사 처리 함수
 void AJYP_Turret::FireChargeShot()
 {
-    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 1);
+    bool bDualMode = IsDualModeActive();
+
+    int32 ControllerIndex = bDualMode ? 1 : 0;
+    APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, ControllerIndex);
+
     if (!PlayerController || !MuzzleLocation)
         return;
 
@@ -511,8 +518,8 @@ void AJYP_Turret::FireChargeShot()
                     ChargeTrailComponent->Deactivate();
                 }
             },
-            0.5f, // 이펙트가 몇 초간 보일지 설정 (너 이펙트 길이에 맞게 조절)
-            false // 반복 아님
+            0.5f,
+            false
         );
     }
 
@@ -559,54 +566,85 @@ void AJYP_Turret::FireChargeShot()
                 this,
                 UDamageType::StaticClass()
             );
+
+            // ✅ 데미지 기록 추가
+            if (UGameInstance* GameInstance = GetGameInstance())
+            {
+                if (auto* Logger = GameInstance->GetSubsystem<UGameplayLoggerSubsystem>())
+                {
+                    Logger->AddDamage(ChargeShotDamage); // 📌 준 데미지만큼 기록
+                }
+            }
         }
     }
 
+    // ✅ 차징샷 발사 횟수 증가
+    if (UGameInstance* GameInstance = GetGameInstance())
+    {
+        if (auto* Logger = GameInstance->GetSubsystem<UGameplayLoggerSubsystem>())
+        {
+            Logger->IncrementChargeShot(); // 📌 차징샷 1회 추가
+        }
+    }
 }
+
 
 
 
 
 void AJYP_Turret::SetupTurretHUD()
 {
-    if (bHasSetupHUD) return; // 이미 실행되었으면 중복 실행 방지
-
-    if (!CachedController2P)
+    // 이미 HUD가 있으면 중복 생성 방지
+    if (TurretHUD || !TurretHUDClass)
     {
-        UE_LOG(LogTemp, Error, TEXT("🚨 CachedController2P가 NULL입니다."));
+        UE_LOG(LogTemp, Warning, TEXT("TurretHUD: 이미 세팅되어 있거나 HUDClass가 없음, 생략."));
         return;
     }
 
+    // DualMode 상태 가져오기
+    bool bDualMode = IsDualModeActive();
 
-    if (!TurretHUDClass)
+    // 사용할 컨트롤러 인덱스 결정 (DualMode → 1P(컨트롤러1), SoloMode → 0P(컨트롤러0))
+    int32 ControllerIndex = bDualMode ? 1 : 0;
+
+    // 해당 컨트롤러 가져오기
+    APlayerController* TargetController = UGameplayStatics::GetPlayerController(this, ControllerIndex);
+    if (!TargetController)
     {
-        UE_LOG(LogTemp, Error, TEXT("🚨 TurretHUDClass가 설정되지 않았습니다! UI 생성 불가."));
+        UE_LOG(LogTemp, Error, TEXT("TurretHUD: 컨트롤러 %d 없음. HUD 생성 실패."), ControllerIndex);
         return;
     }
 
-    // 🔹 기존 UI 제거 (중복 생성 방지)
-    if (TurretHUD)
-    {
-        TurretHUD->RemoveFromParent();
-        TurretHUD = nullptr;
-    }
-
-    // 🔹 UI 생성
-    TurretHUD = CreateWidget<UTurretHUD>(CachedController2P, TurretHUDClass);
-
+    // TurretHUD 생성
+    TurretHUD = CreateWidget<UTurretHUD>(TargetController, TurretHUDClass);
     if (!TurretHUD)
     {
-        UE_LOG(LogTemp, Error, TEXT("🚨 TurretHUD 위젯 생성 실패!"));
+        UE_LOG(LogTemp, Error, TEXT("TurretHUD: 위젯 생성 실패. 클래스가 올바른지 확인하세요."));
         return;
     }
 
-    // 🔹 UI를 2P 화면에 추가
+    // HUD를 화면에 추가
     TurretHUD->AddToPlayerScreen(0);
 
-    UE_LOG(LogTemp, Warning, TEXT("✅ TurretHUD 위젯 생성 성공!"));
+    UE_LOG(LogTemp, Warning, TEXT("TurretHUD: 생성 성공! DualMode: %d, 컨트롤러: %d"), bDualMode, ControllerIndex);
+}
 
-    // 🔹 UI 업데이트 (탄약 & 캐논 상태)
-  
 
-    bHasSetupHUD = true; // HUD 설정 완료
+
+bool AJYP_Turret::IsDualModeActive() const
+{
+    if (UObject* GIObject = GetGameInstance())
+    {
+        FProperty* FoundProp = GIObject->GetClass()->FindPropertyByName(TEXT("DualMode"));
+
+        if (FoundProp)
+        {
+            if (FBoolProperty* BoolProp = CastField<FBoolProperty>(FoundProp))
+            {
+                return BoolProp->GetPropertyValue_InContainer(GIObject);
+            }
+        }
+    }
+
+    return false;
 }
