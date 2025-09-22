@@ -120,6 +120,22 @@ void UGameplayLoggerSubsystem::IncrementSlowPadTriggerCount()
     CurrentPlay.SlowPadTriggerCount++;
 }
 
+void UGameplayLoggerSubsystem::IncrementPlayerAICollisionCount()
+{
+    CurrentPlay.PlayerAICollisionCount++;
+}
+
+
+void UGameplayLoggerSubsystem::SetRemainingHP(float HP)
+{
+    CurrentPlay.RemainingHP = HP;
+}
+
+void UGameplayLoggerSubsystem::IncrementDeathCount()
+{
+    CurrentPlay.DeathCount++;
+}
+
 
 
 
@@ -128,6 +144,7 @@ void UGameplayLoggerSubsystem::BeginRaceLogging()
 {
     CurrentRace = {};
     CurrentRace.LapClearTimestamps.Add(GetTimestamp());
+
 }
 
 /** ✅ 랩 완료 시 타임스탬프 추가 및 랩 타임 계산 */
@@ -193,9 +210,10 @@ void UGameplayLoggerSubsystem::SaveCombinedLogToCSV()
         "LaserTime,TotalChargeShotHoldingTime,ChargeShotCount,TotalDamage,"
         "DriftCount,HandBrakeCount,"
         "ThrottleHoldTime,RearGearHoldTime,SteeringHoldTime,"
-        "AverageSpeed,MaxSpeed,AICarKillCount,RespawnCount,SlowPadTriggerCount,"
+        "AverageSpeed,MaxSpeed,AICarKillCount,RespawnCount,SlowPadTriggerCount,PlayerAICollisionCount,RemainingHP,DeathCount,"
         "RaceResult,RemainingTime,TotalDuration,"
         "LapTimes,LapTimestamps\n";
+
 
     // ✅ Lap 데이터 변환
     FString LapTimesStr = FString::JoinBy(CurrentRace.LapTimes, TEXT(";"), [](float Time)
@@ -210,13 +228,14 @@ void UGameplayLoggerSubsystem::SaveCombinedLogToCSV()
         "%.2f,%.2f,%d,%.2f,"
         "%d,%d,"
         "%.2f,%.2f,%.2f,"
-        "%.2f,%.2f,%d,%d,%d,"
+        "%.2f,%.2f,%d,%d,%d,%d,%.2f,%d,"
         "%s,%.2f,%.2f,"
         "%s,%s\n"),
 
-        *CurrentPlay.TrackName,
+
+        * CurrentPlay.TrackName,
         CurrentPlay.PlayCount,
-        *CurrentPlay.PlayMode,
+        * CurrentPlay.PlayMode,
 
         CurrentPlay.TotalLaserTime,
         CurrentPlay.TotalChargeShotHoldingTime,
@@ -234,14 +253,18 @@ void UGameplayLoggerSubsystem::SaveCombinedLogToCSV()
         CurrentPlay.MaxSpeed,
         CurrentPlay.AICarKillCount,
         CurrentPlay.RespawnCount,
-        CurrentPlay.SlowPadTriggerCount,  // ✅ 여기 추가됨
+        CurrentPlay.SlowPadTriggerCount,
+        CurrentPlay.PlayerAICollisionCount, 
+        CurrentPlay.RemainingHP,
+        CurrentPlay.DeathCount,
 
-        *CurrentRace.RaceResult,
+        * CurrentRace.RaceResult,
         CurrentRace.RemainingTimeAtFinish,
         CurrentRace.TotalRaceDuration,
 
-        *LapTimesStr,
-        *LapTimestampsStr
+        * LapTimesStr,
+        * LapTimestampsStr
+
     );
 
     // ✅ 파일 저장

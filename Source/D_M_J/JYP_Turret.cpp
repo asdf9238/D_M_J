@@ -65,7 +65,7 @@ void AJYP_Turret::BeginPlay()
 {
     Super::BeginPlay();
 
-
+ 
     CurrentLaserEnergy = MaxLaserEnergy;
 
     // ✅ 루프 사운드 에셋 연결
@@ -105,7 +105,7 @@ void AJYP_Turret::Tick(float DeltaTime)
         }
     }
 
-
+    
 }
 
 // 터렛 회전 (Yaw: 좌우, Pitch: 상하)
@@ -119,7 +119,7 @@ void AJYP_Turret::RotateTurret(float YawValue, float PitchValue)
             MinYawRotation, MaxYawRotation);
         BaseMesh->SetRelativeRotation(NewRotation);
 
-
+   
     }
 
     // 상하(Pitch) 회전 처리
@@ -169,7 +169,7 @@ void AJYP_Turret::StartLaserBeam()
 
 
     // 메인 레이저 빔 시작
-
+   
     LaserBeamComponent->Activate(true);
 
     // ✅ 머즐 플래시 시작
@@ -205,8 +205,8 @@ void AJYP_Turret::UpdateLaserBeam()
 {
     float Interval = GetWorld()->DeltaTimeSeconds;
 
-
-
+   
+ 
 
     if (!bIsFiringLaser || !LaserBeamComponent)
         return;
@@ -371,7 +371,7 @@ void AJYP_Turret::StartChargingShot()
     // ✅ 차징 이펙트
     if (ChargingLoopComponent && ChargeChargingLoopEffect)
     {
-
+        
         ChargingLoopComponent->Activate(true);
     }
 
@@ -412,7 +412,7 @@ void AJYP_Turret::UpdateChargeShotProgress()
         TurretHUD->UpdateChargeProgress(CurrentChargeTime, ChargeTimeRequired);
     }
 
-
+   
 
 
 }
