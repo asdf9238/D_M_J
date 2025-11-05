@@ -58,6 +58,10 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Race")
     int32 CurrentScore = 0;
 
+    UFUNCTION(BlueprintCallable, Category = "Race")
+    void AddRemainingTime(float TimeToAdd);
+
+
     // 점수 증가 함수
     UFUNCTION(BlueprintCallable, Category = "Race")
     void AddScore(int32 Amount);
@@ -84,4 +88,8 @@ public:
     bool IsCheckpointValid(int32 CheckpointID);
 
     void UpdateRaceHUD();
+
+    // 실제 시작 시간 저장용
+    float StartRaceTimestamp = 0.0f;
+
 };

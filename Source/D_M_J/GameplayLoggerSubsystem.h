@@ -65,6 +65,14 @@ struct FTurretPlayData
     UPROPERTY(BlueprintReadOnly)
     int32 RespawnCount = 0;  // ✅ R키 리스폰 카운트
 
+    UPROPERTY(BlueprintReadOnly)
+    int32 PlayerAICollisionCount = 0;  // ✅ 플레이어- AI 충돌 횟수
+
+    UPROPERTY(BlueprintReadOnly)
+    float RemainingHP = 0.0f;
+
+    UPROPERTY(BlueprintReadOnly)
+    int32 DeathCount = 0;
 
 
 };
@@ -148,6 +156,13 @@ public:
     UFUNCTION(BlueprintCallable)
     void IncrementRespawnCount();  // ✅ 외부에서 호출할 함수
 
+    UFUNCTION(BlueprintCallable)
+    void SetRemainingHP(float HP);
+
+    UFUNCTION(BlueprintCallable)
+    void IncrementDeathCount();
+
+
 
     /** ===================== ✅ AI 관련 카운트 ===================== */
 
@@ -156,6 +171,9 @@ public:
 
     UFUNCTION(BlueprintCallable)
     void IncrementSlowPadTriggerCount();
+
+    UFUNCTION(BlueprintCallable)
+    void IncrementPlayerAICollisionCount();
 
 
     /** ===================== ✅ 레이스 관련 기록 ===================== */

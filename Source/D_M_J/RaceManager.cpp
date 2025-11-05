@@ -4,13 +4,13 @@
 #include "RaceHUDWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "Blueprint/UserWidget.h"
+#include "GameplayLoggerSubsystem.h"
 
 ARaceManager::ARaceManager()
 {
     PrimaryActorTick.bCanEverTick = true;
 
-    // ✅ 블루프린트에서 값을 설정할 것이므로 기본값을 설정하지 않음
-    //RemainingTime = 300.0f;  더이상 안씀
+    // ✅ 초기값 설정
     CurrentLap = 0;
     CurrentCheckpointIndex = 0;
     RaceStarted = false;
@@ -20,11 +20,11 @@ void ARaceManager::BeginPlay()
 {
     Super::BeginPlay();
 
-    // ✅ 블루프린트 값이 반영된 후 UI 업데이트 보장
+    // ✅ 일정 시간 뒤에 HUD 한번 강제 갱신
     FTimerHandle TimerHandle;
     GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &ARaceManager::UpdateRaceHUD, 0.1f, false);
 
-    // 🚗 모든 체크포인트 찾기
+    // ✅ 맵에 있는 모든 체크포인트를 찾아서 순서대로 정렬
     TArray<AActor*> FoundCheckpoints;
     UGameplayStatics::GetAllActorsOfClass(GetWorld(), ARaceCheckpoint::StaticClass(), FoundCheckpoints);
 
@@ -39,14 +39,14 @@ void ARaceManager::BeginPlay()
         RaceCheckpoints.Add(Actor);
     }
 
-    // ✅ UI 생성 (이전 코드와 동일)
+    // ✅ HUD 생성
     if (RaceHUDClass && !RaceHUD)
     {
         RaceHUD = CreateWidget<URaceHUDWidget>(GetWorld(), RaceHUDClass);
         if (RaceHUD)
         {
             RaceHUD->AddToViewport();
-            RaceHUD->SetVisibility(ESlateVisibility::Visible); // ✅ 항상 보이게 바꿈
+            RaceHUD->SetVisibility(ESlateVisibility::Visible);
         }
     }
 }
@@ -55,10 +55,7 @@ void ARaceManager::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    if (!RaceStarted)
-    {
-        return;
-    }
+    if (!RaceStarted) return;
 
     if (RemainingTime > 0)
     {
@@ -67,26 +64,43 @@ void ARaceManager::Tick(float DeltaTime)
     }
     else
     {
+        // ✅ 타임오버 시 실패로 종료
         FinishRace(false);
     }
 }
-
-// RaceManager.cpp
 
 void ARaceManager::StartRace()
 {
     if (!RaceStarted)
     {
         RaceStarted = true;
-        RemainingTime = StartTime;  // ✅ 여기서 정확히 시간 넣어줌!
+        RemainingTime = StartTime;
         CurrentLap = 0;
         CurrentCheckpointIndex = 0;
 
-      
-
         UpdateRaceHUD();
+
         UE_LOG(LogTemp, Warning, TEXT("🚦 레이스 시작! 시간: %.1f"), RemainingTime);
+
+        StartRaceTimestamp = GetWorld()->GetTimeSeconds();
+
+
+        // ✅ 로그 시스템 시작
+        UGameplayLoggerSubsystem* Logger = GetGameInstance()->GetSubsystem<UGameplayLoggerSubsystem>();
+        if (Logger)
+        {
+            Logger->BeginRaceLogging(); // 첫 시각 기록
+        }
     }
+}
+
+void ARaceManager::AddRemainingTime(float TimeToAdd)
+{
+    RemainingTime += TimeToAdd;
+
+    UpdateRaceHUD();
+
+    UE_LOG(LogTemp, Log, TEXT("⏱️ 레이스 시간 +%.1f초 추가됨! 현재 남은 시간: %.1f초"), TimeToAdd, RemainingTime);
 }
 
 
@@ -94,29 +108,27 @@ void ARaceManager::FinishRace(bool bClear)
 {
     UE_LOG(LogTemp, Warning, TEXT("🏁 레이스 종료: %s"), bClear ? TEXT("클리어") : TEXT("실패"));
 
-
-    // ✅ HUD 제거
+    // ✅ HUD 숨기기
     if (RaceHUD)
     {
         RaceHUD->SetVisibility(ESlateVisibility::Hidden);
     }
 
-    //  결과 위젯 하나만 생성
+    // ✅ 결과 위젯 표시
     if (RaceResultWidgetClass)
     {
         UUserWidget* ResultWidget = CreateWidget<UUserWidget>(GetWorld(), RaceResultWidgetClass);
         if (ResultWidget)
         {
             ResultWidget->AddToViewport();
-            
         }
     }
     else
     {
-        UE_LOG(LogTemp, Error, TEXT("결과 위젯 클래스가 지정되지 않았습니다."));
+        UE_LOG(LogTemp, Error, TEXT("❌ 결과 위젯 클래스가 지정되지 않았습니다."));
     }
 
-    // ✅ 체크포인트 다시 보이게
+    // ✅ 모든 체크포인트 다시 보이게 하기
     for (AActor* Actor : RaceCheckpoints)
     {
         ARaceCheckpoint* Checkpoint = Cast<ARaceCheckpoint>(Actor);
@@ -129,19 +141,28 @@ void ARaceManager::FinishRace(bool bClear)
     RaceStarted = false;
     CurrentLap = FMath::Clamp(CurrentLap, 0, MaxLaps);
     UpdateRaceHUD();
+
+    // ✅ 로그 저장: 결과 + 시간 기록 후 저장
+    UGameplayLoggerSubsystem* Logger = GetGameInstance()->GetSubsystem<UGameplayLoggerSubsystem>();
+    if (Logger)
+    {
+        FString Result = bClear ? TEXT("Clear") : TEXT("Fail");
+        float ActualDuration = GetWorld()->GetTimeSeconds() - StartRaceTimestamp;
+
+        Logger->SetRaceResultData(Result, RemainingTime, ActualDuration);
+        Logger->SaveAllGameplayData();
+    }
 }
-
-
-
 
 bool ARaceManager::IsCheckpointValid(int32 CheckpointID)
 {
     UE_LOG(LogTemp, Warning, TEXT("현재 체크포인트: %d, 입력된 체크포인트: %d"), CurrentCheckpointIndex, CheckpointID);
 
-    if (CheckpointID == CurrentCheckpointIndex + 1)  // 올바른 체크포인트 순서인지 확인
+    if (CheckpointID == CurrentCheckpointIndex + 1)
     {
-        CurrentCheckpointIndex++;  // ✅ 체크포인트 인덱스 증가
-        UpdateRaceHUD();  // ✅ UI 즉시 업데이트
+        CurrentCheckpointIndex++;
+        UpdateRaceHUD();
+
         UE_LOG(LogTemp, Warning, TEXT("✅ 체크포인트 %d 통과!"), CurrentCheckpointIndex);
         return true;
     }
@@ -156,8 +177,6 @@ void ARaceManager::UpdateRaceHUD()
     {
         int32 TotalCheckpoints = RaceCheckpoints.Num();
         int32 CurrentCheckpoint = FMath::Clamp(CurrentCheckpointIndex, 0, TotalCheckpoints);
-
-        // 레이스HUD currentlap 이랑 겹침지역 변수 이름을 다르게 해서 충돌 제거
         int32 DisplayedLap = FMath::Clamp(CurrentLap + 1, 1, MaxLaps);
 
         RaceHUD->UpdateRaceHUD(
@@ -169,7 +188,6 @@ void ARaceManager::UpdateRaceHUD()
         );
     }
 }
-
 
 void ARaceManager::AddScore(int32 Amount)
 {
